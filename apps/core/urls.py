@@ -15,6 +15,7 @@ urlpatterns = [
     path("focus/", views.focus, name="focus"),
     path("focus/log/", views.focus_log, name="focus_log"),
     path("healthz/", views.healthz, name="healthz"),
+    path("jobs/run/", views.run_scheduled_jobs, name="run_scheduled_jobs"),
     path("offline/", views.offline_page, name="offline"),
     path("sw.js", views.service_worker, name="service_worker"),
 ]

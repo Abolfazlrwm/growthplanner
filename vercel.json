@@ -1,4 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "python manage.py collectstatic --noinput"
+  "buildCommand": "python manage.py collectstatic --noinput",
+  "crons": [
+    {
+      "path": "/jobs/run/",
+      "schedule": "30 4 * * *"
+    }
+  ]
 }

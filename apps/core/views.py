@@ -1,7 +1,12 @@
 """The Today page: today's tasks, near deadlines, today's note, and the review panel."""
 import datetime as dt
+import hmac
+import os
+import time
+from io import StringIO
 
 from django.conf import settings
+from django.core.management import call_command
 from django.contrib.auth.decorators import login_required
 from django.db import connection
 from django.db.models import Avg, Count, Q
@@ -163,6 +168,43 @@ def healthz(request):
     with connection.cursor() as cursor:
         cursor.execute("SELECT 1")
     return JsonResponse({"status": "ok"})
+
+
+def run_scheduled_jobs(request):
+    """Runs the notification commands for the daily scheduler.
+
+    Called by Vercel Cron (or manually with curl), so there is no session:
+    auth is a bearer token. Accepts either the operator-set CRON_SECRET_ALT
+    or the CRON_SECRET Vercel auto-generates for cron deployments. Each
+    command runs on its own so one failure never blocks the rest, and the
+    response reports every result for the deploy logs.
+    """
+    expected = [token for token in (settings.CRON_SECRET_ALT, os.environ.get("CRON_SECRET", "")) if token]
+    header = request.headers.get("Authorization", "")
+    provided = header[7:] if header.startswith("Bearer ") else ""
+    if not provided or not any(hmac.compare_digest(provided, token) for token in expected):
+        return JsonResponse({"detail": "unauthorized"}, status=401)
+
+    results = []
+    for command in ("queue_reminders", "queue_digest", "send_notifications"):
+        out = StringIO()
+        started = time.monotonic()
+        try:
+            call_command(command, stdout=out)
+            results.append({
+                "command": command,
+                "ok": True,
+                "seconds": round(time.monotonic() - started, 2),
+                "output": out.getvalue().strip()[-400:],
+            })
+        except Exception as exc:  # keep the other commands running
+            results.append({
+                "command": command,
+                "ok": False,
+                "seconds": round(time.monotonic() - started, 2),
+                "error": str(exc)[:300],
+            })
+    return JsonResponse({"status": "ok", "ran": results})
 
 
 STATS_WEEK_DAYS = 7

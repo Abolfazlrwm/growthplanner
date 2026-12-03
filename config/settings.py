@@ -15,6 +15,9 @@ DEBUG = env("DEBUG")
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1", "testserver"])
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 PUBLIC_ORIGIN = env("PUBLIC_ORIGIN", default="").rstrip("/")
+# Bearer token for the scheduled-jobs endpoint (/jobs/run/); Vercel's own
+# auto-generated CRON_SECRET is accepted alongside it by the view itself.
+CRON_SECRET_ALT = env("CRON_SECRET_ALT", default="")
 # Widen this only when the app is deliberately embedded in a trusted shell
 # over HTTPS; the CSP directive then replaces the X-Frame-Options header.
 FRAME_ANCESTORS = env.list("FRAME_ANCESTORS", default=["'self'"])

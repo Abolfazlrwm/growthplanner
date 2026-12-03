@@ -3,6 +3,17 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project versions with [SemVer](https://semver.org/).
 
+## [1.5.0] — 2026-12-03
+
+### Added
+
+- Daily scheduled jobs now run on Vercel Cron: `vercel.json` schedules `GET /jobs/run/` at 04:30 UTC (≈ 08:00 Tehran; on Hobby the run lands within that hour). The new token-protected endpoint executes `queue_reminders`, `queue_digest` and `send_notifications` independently and reports each result as JSON; it accepts Vercel's auto-generated `CRON_SECRET` or the operator-set `CRON_SECRET_ALT`, so database credentials never leave Vercel.
+- Five tests cover the endpoint's auth (missing/wrong token, both accepted tokens) and its per-command failure isolation.
+
+### Changed
+
+- The README documents Vercel Cron as the primary scheduler and keeps the opt-in GitHub Actions workflow (`.github/workflows/cron.yml`) as the alternative path that needs `DATABASE_URL` as a repo secret.
+
 ## [1.4.0] — 2026-12-03
 
 ### Added

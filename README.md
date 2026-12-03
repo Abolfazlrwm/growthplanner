@@ -104,9 +104,17 @@ sh entrypoint.sh
 
 اگر برنامه را داخل یک پوستهٔ امن embed می‌کنی، `FRAME_ANCESTORS` را صریح تنظیم کن (هرگز `*` نه) و کوکی‌ها را `SESSION_COOKIE_SAMESITE=None` بگذار؛ سیاست مرورگر دربارهٔ third-party cookies ممکن است ورود در iframe را محدود کند. MySQLهای قدیمی برخی CHECK constraintها را enforce نمی‌کنند؛ فرم‌ها و serializerها همان قواعد را سمت اپلیکیشن بررسی می‌کنند، پس نوشتن مستقیم SQL یا bulk script نیز باید قواعد را رعایت کند.
 
-### کارهای زمان‌بندی‌شده روی GitHub Actions
+### کارهای زمان‌بندی‌شده (Vercel Cron)
 
-Workflow `.github/workflows/cron.yml` هر روز ساعت ۰۸:۰۰ تهران دستورهای اعلان‌ها را اجرا می‌کند: `queue_reminders`، `queue_digest` و `send_notifications` — همه idempotent هستند و اجرای تکراری چیزی دوباره نمی‌فرستد. پیش‌فرض غیرفعال است؛ برای فعال‌کردن: دو secret با نام `DJANGO_SECRET_KEY` و `DATABASE_URL` (و برای ارسال واقعی `EMAIL_HOST`، `EMAIL_HOST_USER`، `EMAIL_HOST_PASSWORD`) بساز، متغیر مخزن `CRON_ENABLED` را `true` بگذار و مطمئن شو دیتابیس اتصال runnerهای Actions را می‌پذیرد. اجرای دستی هم با دکمهٔ Run workflow ممکن است.
+`vercel.json` یک cron روزانه به `/jobs/run/` دارد (۰۴:۳۰ UTC ≈ ۰۸:۰۰ تهران؛ روی پلن Hobby اجرا در بازهٔ همان ساعت انجام می‌شود). این endpoint با توکن bearer محافظت می‌شود و دو توکن می‌پذیرد: `CRON_SECRET` که Vercel هنگام استقرار cron خودش می‌سازد، و `CRON_SECRET_ALT` که عملاتور می‌تواند برای تست دستی تعیین کند. به این شکل رشتهٔ اتصال دیتابیس هرگز از Vercel خارج نمی‌شود. تست دستی:
+
+```bash
+curl -H "Authorization: Bearer <CRON_SECRET_ALT>" https://growthplanner-kappa.vercel.app/jobs/run/
+```
+
+سه دستور `queue_reminders`، `queue_digest` و `send_notifications` جدا اجرا و نتیجهٔ هرکدام در پاسخ JSON گزارش می‌شود؛ همه idempotent هستند و اجرای تکراری چیزی دوباره نمی‌فرستد. برای ارسال واقعی ایمیل، `EMAIL_HOST`، `EMAIL_HOST_USER`، `EMAIL_HOST_PASSWORD` را در متغیرهای محیطی Vercel بگذار.
+
+مسیر جایگزین (GitHub Actions): workflow `.github/workflows/cron.yml` هم موجود است و پیش‌فرض غیرفعال؛ اگر اجرا از runnerها ترجیح داده شود، secretهای `DATABASE_URL`، `DJANGO_SECRET_KEY` و ایمیل را بساز و متغیر مخزن `CRON_ENABLED` را `true` بگذار — دیتابیس باید اتصال runnerهای Actions را بپذیرد.
 
 ## API برای فاز موبایل
 
