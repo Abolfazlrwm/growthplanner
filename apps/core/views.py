@@ -92,12 +92,23 @@ def home(request):
     note = DayNote.objects.filter(user=request.user, date=today).first()
     counts = tasks.aggregate(total=Count("id"), done=Count("id", filter=Q(status=TaskStatus.DONE)))
     total_count, done_count = counts["total"], counts["done"]
-    from apps.habits.models import Habit
-    overview_goals = list(Goal.objects.filter(user=request.user, status=GoalStatus.ACTIVE).annotate(task_total=Count("tasks"), task_done=Count("tasks", filter=Q(tasks__status=TaskStatus.DONE))).order_by("deadline")[:3])
+    overview_goals = list(
+        Goal.objects.filter(user=request.user, status=GoalStatus.ACTIVE)
+        .annotate(
+            task_total=Count("tasks"),
+            task_done=Count("tasks", filter=Q(tasks__status=TaskStatus.DONE)),
+        )
+        .order_by("deadline")[:3]
+    )
     for goal in overview_goals:
         goal.overview_progress = round(goal.task_done * 100 / goal.task_total) if goal.task_total else 0
     week_start = today - dt.timedelta(days=week_offset(today))
-    week_counts = {row["date"]: row for row in Task.objects.filter(user=request.user, date__range=(week_start, week_start + dt.timedelta(days=6))).values("date").annotate(total=Count("id"), done=Count("id", filter=Q(status=TaskStatus.DONE)))}
+    week_counts = {
+        row["date"]: row
+        for row in Task.objects.filter(user=request.user, date__range=(week_start, week_start + dt.timedelta(days=6)))
+        .values("date")
+        .annotate(total=Count("id"), done=Count("id", filter=Q(status=TaskStatus.DONE)))
+    }
     week_strip = []
     from utils.dates import weekday_name
     for offset in range(7):
@@ -105,6 +116,7 @@ def home(request):
         row = week_counts.get(day, {"total": 0, "done": 0})
         week_strip.append({"date": day, "label": weekday_name(day), "day": day_number(day), "total": row["total"], "done": row["done"], "is_today": day == today})
 
+    from apps.habits.models import Habit
     context = {
         "greeting": greeting_for_hour(timezone.localtime().hour),
         "overview_goals": overview_goals,
