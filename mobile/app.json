@@ -1,0 +1,28 @@
+{
+  "expo": {
+    "name": "GrowthPlanner",
+    "slug": "growthplanner",
+    "version": "1.4.0",
+    "orientation": "portrait",
+    "scheme": "growthplanner",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#f5f7f6",
+    "splash": {
+      "backgroundColor": "#2f6d5f",
+      "resizeMode": "contain"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.abolfazlrwm.growthplanner"
+    },
+    "android": {
+      "package": "com.abolfazlrwm.growthplanner",
+      "softwareKeyboardLayoutMode": "pan"
+    },
+    "extra": {
+      "eas": {
+        "projectId": ""
+      }
+    }
+  }
+}
