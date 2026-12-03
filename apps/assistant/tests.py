@@ -19,7 +19,7 @@ from .models import AssistantDraft, AssistantUsageWindow
 User = get_user_model()
 
 
-@override_settings(ROOT_URLCONF="apps.assistant.test_urls")
+@override_settings(ROOT_URLCONF="apps.assistant.urls_test")
 class AssistantViewsTests(TestCase):
     @classmethod
     def setUpTestData(cls):
