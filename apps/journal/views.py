@@ -23,11 +23,14 @@ def _parse_date(raw):
 @require_POST
 def save_note(request, date):
     date_obj = _parse_date(date)
-    note, _ = DayNote.objects.get_or_create(user=request.user, date=date_obj)
-    form = DayNoteForm(request.POST, instance=note)
-    saved = form.is_valid()
-    if saved:
+    form = DayNoteForm(request.POST)
+    if form.is_valid():
+        note, _ = DayNote.objects.get_or_create(user=request.user, date=date_obj)
+        form = DayNoteForm(request.POST, instance=note)
         form.save()
+        saved = True
+    else:
+        saved = False
     return render(
         request, "journal/_note_form.html",
         {"form": form, "date": date_obj, "saved": saved, "is_today": date_obj == timezone.localdate()},
