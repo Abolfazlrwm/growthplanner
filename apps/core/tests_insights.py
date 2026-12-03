@@ -46,7 +46,7 @@ class FocusPageTests(TestCase):
     def test_empty_state_when_no_open_tasks(self):
         self.client.force_login(self.user)
         response = self.client.get(reverse("core:focus"))
-        self.assertContains(response, "تسک بازی برای امروز نداری")
+        self.assertContains(response, "تسک باز برای امروز نداری")
 
 
 class HeatmapTests(TestCase):

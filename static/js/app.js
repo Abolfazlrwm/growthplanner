@@ -42,7 +42,7 @@
     doc.querySelectorAll("[data-theme-toggle]").forEach(function (btn) { btn.setAttribute("aria-pressed", dark ? "true" : "false"); });
     doc.querySelectorAll("[data-mode-set]").forEach(function (btn) { btn.setAttribute("aria-pressed", btn.dataset.modeSet === mode ? "true" : "false"); });
     doc.querySelectorAll("[data-palette-set]").forEach(function (btn) { btn.setAttribute("aria-checked", btn.dataset.paletteSet === pal ? "true" : "false"); });
-    var bg = cssVar("--bg", dark ? "#0b1a1d" : "#eef3f4");
+    var bg = cssVar("--bg", dark ? "#101f1c" : "#f5f7f6");
     doc.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.setAttribute("content", bg); });
   }
   // Run a visual change inside a circular reveal that starts at the click (falls back to instant).
@@ -302,7 +302,7 @@
     var layer = doc.createElement("div");
     layer.className = "confetti";
     layer.setAttribute("aria-hidden", "true");
-    var colors = [cssVar("--primary", "#0b7a84"), cssVar("--accent", "#e9a612"), cssVar("--primary-text", "#4cc3cc"), cssVar("--accent-text", "#f2b93b"), cssVar("--ok", "#1b7547"), cssVar("--danger", "#b5322a")];
+    var colors = [cssVar("--primary", "#187765"), cssVar("--accent", "#e9a612"), cssVar("--primary-text", "#6fd1af"), cssVar("--accent-text", "#f2b93b"), cssVar("--ok", "#1b7547"), cssVar("--danger", "#b5322a")];
     for (var i = 0; i < 46; i++) {
       var p = doc.createElement("i");
       p.style.left = Math.random() * 100 + "%";
@@ -337,9 +337,9 @@
     var msg = doc.querySelector("[data-hero-msg]");
     if (msg) {
       var left = total - done;
-      msg.textContent = total === 0 ? msg.dataset.msgEmpty
-        : left === 0 ? msg.dataset.msgDone
-        : msg.dataset.msgProgress.replace("{n}", faDigits(left));
+      msg.textContent = total === 0 ? T(msg.dataset.msgEmpty)
+        : left === 0 ? T(msg.dataset.msgDone)
+        : T(msg.dataset.msgProgress).replace("{n}", faDigits(left));
     }
     var complete = total > 0 && done === total;
     if (complete && ring.dataset.complete !== "1") { confetti(); haptic([12, 40, 18]); }
@@ -497,7 +497,7 @@
       body: new URLSearchParams({ date: date }).toString()
     }).then(function (res) {
       return res.text().then(function (text) {
-        if (!res.ok) { toast(T(text) || T("جابه‌جایی انجام نشد."), "error"); return false; }
+        if (!res.ok) { toast(T(text) || "جابه‌جایی انجام نشد.", "error"); return false; }
         var target = listFor(date);
         row.classList.add("htmx-swapping");
         setTimeout(function () {
@@ -801,37 +801,6 @@
     var seen = false;
     try { seen = localStorage.getItem("tour-v1") === "1"; } catch (e) { /* ignore */ }
     if (!seen) setTimeout(startTour, 1100);
-  }
-
-  /* ---------- Landing: the preview app finishes its own tasks in a loop ---------- */
-  var demo = doc.querySelector("[data-demo]");
-  if (demo && !reduceMotion) {
-    var dTasks = demo.querySelectorAll(".task"), dRing = demo.querySelector(".ring");
-    var dPct = dRing && dRing.querySelector("strong"), dCnt = dRing && dRing.querySelector(".ring-label span");
-    var dMsg = demo.querySelector(".hero-msg"), DEMO_TOTAL = 5, dStage = 0;
-    var confettiShown = 0;
-    function paintDemo(done, statuses) {
-      var pct = Math.round(done * 100 / DEMO_TOTAL);
-      dRing.style.setProperty("--p", pct);
-      dRing.classList.toggle("is-complete", done === DEMO_TOTAL);
-      if (dPct) dPct.textContent = faDigits(pct) + (LANG === "en" ? "%" : "٪");
-      if (dCnt) dCnt.textContent = faDigits(done) + " " + T("از") + " " + faDigits(DEMO_TOTAL);
-      if (dMsg) dMsg.textContent = done === DEMO_TOTAL ? demo.dataset.msgDone : demo.dataset.msgProgress.replace("{n}", faDigits(DEMO_TOTAL - done));
-      dTasks.forEach(function (t, i) { if (statuses[i]) t.dataset.status = statuses[i]; });
-    }
-    var frames = [
-      { done: 3, s: ["done", "in_progress", "todo"] },
-      { done: 4, s: ["done", "done", "in_progress"] },
-      { done: 5, s: ["done", "done", "done"] }
-    ];
-    var frame = 0;
-    setInterval(function () {
-      if (doc.hidden) return;
-      frame = (frame + 1) % (frames.length + 1);
-      if (frame === frames.length) { paintDemo(3, ["done", "in_progress", "todo"]); frame = 0; return; }
-      paintDemo(frames[frame].done, frames[frame].s);
-      if (frames[frame].done === DEMO_TOTAL && confettiShown++ < 3) confetti();
-    }, 2200);
   }
 
   /* ---------- Service worker (offline page + static caching) ---------- */

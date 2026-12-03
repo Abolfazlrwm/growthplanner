@@ -170,8 +170,8 @@
     button.disabled = true;
     button.textContent = copy.adding;
     try {
-      const data = await api(root.dataset.acceptUrl, { draft_id: draftId });
-      button.textContent = data.already_accepted ? copy.accepted : copy.accepted;
+      await api(root.dataset.acceptUrl, { draft_id: draftId });
+      button.textContent = copy.accepted;
       setStatus(copy.accepted, "success");
     } catch (error) {
       button.disabled = false;

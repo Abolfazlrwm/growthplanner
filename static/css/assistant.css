@@ -45,7 +45,6 @@
 .assistant-status { min-height: 1.2rem; margin: .55rem .1rem 0; color: #7a393e; font-size: .84rem; }
 .assistant-status.is-pending { color: #4e7974; }
 .assistant-status.is-success { color: #397050; }
-.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 @keyframes assistant-spin { to { transform: rotate(360deg); } }
 .dark .assistant-page { --assistant-ink: #d7efeb; --assistant-soft: #173837; --assistant-line: #315755; --assistant-accent: #66bfaf; --assistant-glow: #224b48; }
 .dark .assistant-hero { background: linear-gradient(128deg, #153c39, #172629 70%); box-shadow: none; }
