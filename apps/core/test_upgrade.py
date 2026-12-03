@@ -128,10 +128,10 @@ class WebUpgradeTests(TestCase):
         self.assertEqual(list(copy.tags.all()),[label])
         self.assertFalse(copy.subtasks.get().is_completed)
 
-    @override_settings(FRAME_ANCESTORS=["'self'", "https://manus.im"], MANAGED_HOSTING=True)
+    @override_settings(FRAME_ANCESTORS=["'self'", "https://dashboard.example"])
     def test_frame_ancestors_are_restricted(self):
         response=self.client.get('/')
         policy=response['Content-Security-Policy']
         self.assertIn('frame-ancestors',policy)
-        self.assertIn('https://manus.im',policy)
+        self.assertIn('https://dashboard.example',policy)
         self.assertNotIn('frame-ancestors *',policy)

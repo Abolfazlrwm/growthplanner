@@ -32,6 +32,8 @@ class ApplicationSecurityMiddleware:
         if not response.has_header("Referrer-Policy"):
             response["Referrer-Policy"] = "same-origin"
         response["Content-Security-Policy"] = "frame-ancestors " + " ".join(settings.FRAME_ANCESTORS)
-        if settings.MANAGED_HOSTING:
+        if settings.FRAME_ANCESTORS != ["'self'"]:
+            # Embedding is governed by the CSP directive alone; a stale
+            # X-Frame-Options would block frames the policy allows.
             response.headers.pop("X-Frame-Options", None)
         return response

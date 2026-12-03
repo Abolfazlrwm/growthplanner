@@ -1,1 +1,1 @@
-"""Models for the core app (added in step 2)."""
+"""The core app has no database models; it serves dashboard, focus and stats views."""

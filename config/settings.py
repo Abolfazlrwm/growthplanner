@@ -1,29 +1,23 @@
 """Portable settings: managed MySQL, external PostgreSQL, or local SQLite."""
 from pathlib import Path
-import hashlib
-import os
 import json
 import ssl
 import environ
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-env = environ.Env(DEBUG=(bool, False), ALLOWED_HOSTS=(list, []), CSRF_TRUSTED_ORIGINS=(list, []))
+env = environ.Env(DEBUG=(bool, False))
 environ.Env.read_env(BASE_DIR / ".env")
-_platform_signing_key = os.environ.get("MANUS_JWT_SECRET", "")
-# Derive a domain-separated Django key without shadowing platform credentials.
-SECRET_KEY = env("SECRET_KEY", default=hashlib.sha256(("growthplanner:django:v1:" + _platform_signing_key).encode()).hexdigest() if _platform_signing_key else "")
+
+SECRET_KEY = env("SECRET_KEY", default="")
 if not SECRET_KEY:
     raise RuntimeError("Set SECRET_KEY; see .env.example")
 DEBUG = env("DEBUG")
-MANAGED_HOSTING = bool(os.environ.get("MANUS_PROJECT_ID"))
-# On the managed platform the deployment host varies, but it always lives on
-# the platform's own serving domains; a bare "*" also admits arbitrary
-# Host headers. Set ALLOWED_HOSTS explicitly if the exact host is known.
-_MANAGED_HOST_DEFAULTS = [".manus.computer", ".manus.space", ".manus.im"]
-ALLOWED_HOSTS = env("ALLOWED_HOSTS", default=_MANAGED_HOST_DEFAULTS if MANAGED_HOSTING else ["localhost", "127.0.0.1", "testserver"])
-CSRF_TRUSTED_ORIGINS = env("CSRF_TRUSTED_ORIGINS", default=["https://*.manus.computer", "https://*.manus.space"] if MANAGED_HOSTING else [])
+ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1", "testserver"])
+CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 PUBLIC_ORIGIN = env("PUBLIC_ORIGIN", default="").rstrip("/")
-FRAME_ANCESTORS = env.list("FRAME_ANCESTORS", default=["'self'", "https://manus.im", "https://www.manus.im"] if MANAGED_HOSTING else ["'self'"])
+# Widen this only when the app is deliberately embedded in a trusted shell
+# over HTTPS; the CSP directive then replaces the X-Frame-Options header.
+FRAME_ANCESTORS = env.list("FRAME_ANCESTORS", default=["'self'"])
 INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
@@ -113,17 +107,13 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="GrowthPlanner <no-reply@
 PASSWORD_RESET_ENABLED = DEBUG or EMAIL_BACKEND != "django.core.mail.backends.console.EmailBackend"
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-    SECURE_SSL_REDIRECT = env.bool("SECURE_SSL_REDIRECT", default=not MANAGED_HOSTING)
+    SECURE_SSL_REDIRECT = env.bool("SECURE_SSL_REDIRECT", default=True)
     SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = True
+    SESSION_COOKIE_SAMESITE = CSRF_COOKIE_SAMESITE = env("SESSION_COOKIE_SAMESITE", default="Lax")
     SECURE_HSTS_SECONDS = env.int("SECURE_HSTS_SECONDS", default=604800)
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
     X_FRAME_OPTIONS = "DENY"
-if MANAGED_HOSTING:
-    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
-    SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = True
-    SESSION_COOKIE_SAMESITE = CSRF_COOKIE_SAMESITE = "None"
-    X_FRAME_OPTIONS = "ALLOWALL"
 LOGGING = {
     "version": 1, "disable_existing_loggers": False,
     "handlers": {"console": {"class": "logging.StreamHandler"}},
