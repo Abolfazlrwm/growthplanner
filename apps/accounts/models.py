@@ -1,1 +1,1 @@
-"""Models for the accounts app (added in step 2)."""
+"""Models for the accounts app."""
