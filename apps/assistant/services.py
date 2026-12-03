@@ -384,6 +384,8 @@ def consume_usage_slot(user) -> None:
     limit = int(getattr(settings, "ASSISTANT_CHAT_LIMIT", 12))
     now = timezone.now().replace(minute=0, second=0, microsecond=0)
     with transaction.atomic():
+        # Old windows would otherwise accumulate one row per user per hour forever.
+        AssistantUsageWindow.objects.filter(window_started__lt=now - dt.timedelta(hours=24)).delete()
         try:
             window = AssistantUsageWindow.objects.select_for_update().get(
                 user=user, window_started=now
@@ -400,6 +402,20 @@ def consume_usage_slot(user) -> None:
             raise UsageLimited()
         window.count += 1
         window.save(update_fields=["count", "updated_at"])
+
+
+def refund_usage_slot(user) -> None:
+    """Give a consumed slot back when the provider produced nothing usable."""
+    now = timezone.now().replace(minute=0, second=0, microsecond=0)
+    with transaction.atomic():
+        window = (
+            AssistantUsageWindow.objects.select_for_update()
+            .filter(user=user, window_started=now)
+            .first()
+        )
+        if window is not None and window.count > 0:
+            window.count -= 1
+            window.save(update_fields=["count", "updated_at"])
 
 
 def conversation_history(conversation) -> list[dict[str, str]]:

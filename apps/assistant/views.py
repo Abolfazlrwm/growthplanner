@@ -25,6 +25,7 @@ from .services import (
     call_provider,
     consume_usage_slot,
     conversation_history,
+    refund_usage_slot,
     validate_output,
 )
 
@@ -63,7 +64,7 @@ def _json_body(request) -> dict:
     if request.content_type and request.content_type.split(";", 1)[0] == "application/json":
         try:
             data = json.loads(request.body.decode("utf-8"))
-        except (UnicodeDecodeError, ValueError, json.JSONDecodeError):
+        except (UnicodeDecodeError, ValueError):
             return {}
         return data if isinstance(data, dict) else {}
     return request.POST.dict()
@@ -93,10 +94,8 @@ def _public_suggestion(draft: AssistantDraft) -> dict:
 def index(request):
     """Render one user's latest thread; the browser never receives other threads."""
     conversation = AssistantConversation.objects.filter(user=request.user).first()
-    messages = []
-    if conversation:
-        messages = conversation.messages.all()[:40]
-    return render(request, "assistant/index.html", {"conversation": conversation, "messages": messages})
+    chat_messages = conversation.messages.all()[:40] if conversation else []
+    return render(request, "assistant/index.html", {"conversation": conversation, "chat_messages": chat_messages})
 
 
 @login_required
@@ -120,20 +119,23 @@ def chat(request):
 
     try:
         consume_usage_slot(request.user)
-        messages = build_messages(
+        prompt = build_messages(
             message=message.strip(),
             mode=mode,
             history=conversation_history(conversation),
             share_metadata=share_metadata,
             user=request.user,
         )
-        output = validate_output(call_provider(messages), user=request.user)
+        output = validate_output(call_provider(prompt), user=request.user)
     except UsageLimited:
         return JsonResponse({"error": _message(request, "rate_limited"), "code": "rate_limited"}, status=429)
     except AssistantServiceError as exc:
+        # The slot was spent on a request that produced nothing usable; give it back.
+        refund_usage_slot(request.user)
         return JsonResponse({"error": _message(request, exc.code), "code": exc.code}, status=503)
     except Exception:
         # Do not let upstream body text, credentials, or implementation details reach users.
+        refund_usage_slot(request.user)
         return JsonResponse({"error": _message(request, "unavailable"), "code": "unavailable"}, status=503)
 
     with transaction.atomic():
