@@ -50,7 +50,7 @@ class AssistantViewsTests(TestCase):
     def good_output(self, suggestions=None):
         return {"answer": "یک قدم کوچک را امروز شروع کن.", "suggestions": suggestions or []}
 
-    @mock.patch.dict(os.environ, {"MANUS_API_URL": "https://ai.example", "MANUS_API_KEY": "server-only"}, clear=False)
+    @mock.patch.dict(os.environ, {"AI_API_URL": "https://ai.example", "AI_API_KEY": "server-only"}, clear=False)
     @mock.patch("apps.assistant.services.requests.post")
     def test_task_goal_metadata_is_sent_only_after_explicit_consent(self, post):
         Task.objects.create(user=self.user, goal=self.goal, title="تسک خصوصی من", date=timezone.localdate())
@@ -69,7 +69,7 @@ class AssistantViewsTests(TestCase):
         self.assertIn("تسک خصوصی من", second_text)
         self.assertIn("هدف خودم", second_text)
 
-    @mock.patch.dict(os.environ, {"MANUS_API_URL": "https://ai.example", "MANUS_API_KEY": "server-only"}, clear=False)
+    @mock.patch.dict(os.environ, {"AI_API_URL": "https://ai.example", "AI_API_KEY": "server-only"}, clear=False)
     @mock.patch("apps.assistant.services.requests.post")
     def test_journal_text_is_never_sent_even_when_context_is_opted_in(self, post):
         DayNote.objects.create(user=self.user, date=timezone.localdate(), text="راز دفترچه: هرگز ارسال نشود")
@@ -80,7 +80,7 @@ class AssistantViewsTests(TestCase):
         self.assertNotIn("راز دفترچه: هرگز ارسال نشود", sent)
         self.assertNotIn("DayNote", sent)
 
-    @mock.patch.dict(os.environ, {"MANUS_API_URL": "https://ai.example", "MANUS_API_KEY": "server-only"}, clear=False)
+    @mock.patch.dict(os.environ, {"AI_API_URL": "https://ai.example", "AI_API_KEY": "server-only"}, clear=False)
     @mock.patch("apps.assistant.services.requests.post")
     def test_provider_foreign_goal_id_is_rejected_before_draft_creation(self, post):
         suggestion = {
@@ -98,7 +98,7 @@ class AssistantViewsTests(TestCase):
         self.assertFalse(AssistantDraft.objects.filter(user=self.user).exists())
 
     @override_settings(ASSISTANT_CHAT_LIMIT=1)
-    @mock.patch.dict(os.environ, {"MANUS_API_URL": "https://ai.example", "MANUS_API_KEY": "server-only"}, clear=False)
+    @mock.patch.dict(os.environ, {"AI_API_URL": "https://ai.example", "AI_API_KEY": "server-only"}, clear=False)
     @mock.patch("apps.assistant.services.requests.post")
     def test_durable_user_throttle_rejects_second_request(self, post):
         post.return_value = self.provider_response(self.good_output())
@@ -109,7 +109,7 @@ class AssistantViewsTests(TestCase):
         self.assertEqual(post.call_count, 1)
         self.assertEqual(AssistantUsageWindow.objects.get(user=self.user).count, 1)
 
-    @mock.patch.dict(os.environ, {"MANUS_API_URL": "https://ai.example", "MANUS_API_KEY": "server-only"}, clear=False)
+    @mock.patch.dict(os.environ, {"AI_API_URL": "https://ai.example", "AI_API_KEY": "server-only"}, clear=False)
     @mock.patch("apps.assistant.services.requests.post")
     def test_http_200_provider_error_is_safe_and_never_leaks_details(self, post):
         response = mock.Mock(status_code=200)
@@ -120,7 +120,7 @@ class AssistantViewsTests(TestCase):
         self.assertNotIn("provider secret diagnostic", result.content.decode())
         self.assertNotIn("server-only", result.content.decode())
 
-    @mock.patch.dict(os.environ, {"MANUS_API_URL": "https://ai.example", "MANUS_API_KEY": "server-only"}, clear=False)
+    @mock.patch.dict(os.environ, {"AI_API_URL": "https://ai.example", "AI_API_KEY": "server-only"}, clear=False)
     @mock.patch("apps.assistant.services.requests.post", side_effect=requests.Timeout)
     def test_provider_timeout_has_a_safe_retryable_response(self, post):
         response = self.chat()
@@ -129,7 +129,7 @@ class AssistantViewsTests(TestCase):
         self.assertTrue(response.json()["error"])
         self.assertEqual(post.call_args.kwargs["timeout"], 35)
 
-    @mock.patch.dict(os.environ, {"MANUS_API_URL": "https://ai.example", "MANUS_API_KEY": "server-only"}, clear=False)
+    @mock.patch.dict(os.environ, {"AI_API_URL": "https://ai.example", "AI_API_KEY": "server-only"}, clear=False)
     @mock.patch("apps.assistant.services.requests.post")
     def test_same_draft_can_be_accepted_twice_without_duplicate_task(self, post):
         suggestion = {
