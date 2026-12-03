@@ -31,3 +31,9 @@
 }
 @media(max-width:760px){.hero-greet{font-size:1.85rem}.overview-metrics{gap:.5rem;flex-wrap:wrap}.overview-metric{padding:.9rem;min-width:42%}.overview-metric strong{font-size:1.4rem}.week-strip{gap:.3rem}.week-strip a{padding:.55rem .1rem}.week-strip a small{font-size:.59rem}.week-strip a span{font-size:.53rem}.quick-smart{align-items:flex-start;flex-wrap:wrap}.quick-smart .btn{width:100%;margin:0}.workspace-tools{margin-bottom:.9rem}.hero-today{padding:.5rem 0 1rem}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* Notification center */
+.notif-card { display: flex; gap: var(--space-3, 12px); align-items: flex-start; }
+.notif-card > .i-lg { color: var(--primary); flex: none; margin-top: 2px; }
+.notif-card.is-unread { border-inline-start: 3px solid var(--primary); }
+.notif-card p { color: var(--ink-2); }

@@ -198,6 +198,10 @@ def milestone_toggle(request, pk, milestone_pk):
     milestone.is_completed = not milestone.is_completed
     milestone.completed_at = timezone.now() if milestone.is_completed else None
     milestone.save(update_fields=["is_completed", "completed_at"])
+    if milestone.is_completed:
+        from apps.notifications.services import on_milestone_completed
+
+        on_milestone_completed(milestone, lang=getattr(request, "ui_lang", "fa"))
     return redirect(f"{reverse('goals:detail', args=[goal.pk])}#milestones")
 
 

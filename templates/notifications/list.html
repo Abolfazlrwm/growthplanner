@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load jalali_tags %}
+
+{% block title %}اعلان‌ها{% endblock %}
+
+{% block content %}
+  <div class="page-head">
+    <div>
+      <h1><svg class="i i-lg" aria-hidden="true" style="color:var(--primary)"><use href="#i-bell"/></svg>اعلان‌ها</h1>
+      <p class="page-sub">{% if unread %}{{ unread|fa }} اعلان خوانده‌نشده{% else %}همه‌چیز خوانده شده{% endif %}</p>
+    </div>
+    {% if unread %}
+    <form method="post" action="{% url 'notifications:read_all' %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-ghost"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>علامت‌گذاری همه به‌عنوان خوانده‌شده</button>
+    </form>
+    {% endif %}
+  </div>
+
+  <ul class="stack-sm" data-stagger>
+    {% for n in page %}
+      <li class="card notif-card{% if not n.is_read %} is-unread{% endif %}">
+        <svg class="i i-lg" aria-hidden="true">{% if n.kind == 'habit_streak' %}<use href="#i-flame"/>{% elif n.kind == 'milestone_done' %}<use href="#i-trophy"/>{% elif n.kind == 'digest' %}<use href="#i-chart"/>{% elif n.kind == 'reminder' %}<use href="#i-today"/>{% else %}<use href="#i-info"/>{% endif %}</svg>
+        <div>
+          <div class="row">
+            {% if n.url %}<a class="bold" href="{% url 'notifications:go' n.pk %}">{{ n.title }}</a>{% else %}<span class="bold">{{ n.title }}</span>{% endif %}
+            {% if not n.is_read %}<span class="chip chip-accent">جدید</span>{% endif %}
+          </div>
+          {% if n.body %}<p class="mt-1">{{ n.body }}</p>{% endif %}
+          <p class="text-sm muted mt-1">{{ n.created_at|timesince }} پیش · {% if n.kind == 'habit_streak' %}زنجیره عادت{% elif n.kind == 'milestone_done' %}نقطه عطف{% elif n.kind == 'digest' %}خلاصه هفتگی{% elif n.kind == 'reminder' %}یادآور{% else %}سیستم{% endif %}</p>
+        </div>
+      </li>
+    {% empty %}
+      <li class="card">
+        <h3>هنوز اعلانی نداری</h3>
+        <p>وقتی گامی تکمیل شود، زنجیره‌ای از عادت‌ها ساخته شود یا کارهای امروز منتظر بمانند، همین‌جا خبرت می‌کنیم.</p>
+        <a href="{% url 'core:home' %}" class="btn btn-primary mt-2">نمای امروز</a>
+      </li>
+    {% endfor %}
+  </ul>
+
+  {% if page.has_other_pages %}
+    <nav class="row between mt-4" aria-label="صفحه‌بندی">
+      {% if page.has_previous %}<a class="btn btn-ghost btn-sm" href="?page={{ page.previous_page_number }}"><svg class="i i-sm" aria-hidden="true"><use href="#i-chevron-right"/></svg>جدیدتر</a>{% else %}<span></span>{% endif %}
+      <span class="text-sm muted">صفحه‌ی {{ page.number|fa }} از {{ page.paginator.num_pages|fa }}</span>
+      {% if page.has_next %}<a class="btn btn-ghost btn-sm" href="?page={{ page.next_page_number }}">قدیمی‌تر<svg class="i i-sm" aria-hidden="true"><use href="#i-chevron-left"/></svg></a>{% else %}<span></span>{% endif %}
+    </nav>
+  {% endif %}
+{% endblock %}
