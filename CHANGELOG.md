@@ -3,6 +3,20 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project versions with [SemVer](https://semver.org/).
 
+## [1.2.0] — 2026-12-03
+
+### Added
+
+- A notification center at `/notifications/` with an unread badge in the workspace rail, one-click mark-read through internal links (external URLs are never followed) and a "mark all as read" action. Habit streaks (3, 7, 14, 30, 50, 100, 365 days), completed goal milestones and daily task reminders all create notifications, and every event carries a dedupe key so re-toggling a milestone or re-running a command never fires twice.
+- An email outbox (`EmailOutbox`) drained by `python manage.py send_notifications` with per-row attempts, capped exponential backoff and a permanent-failure state; concurrent senders claim rows through an atomic QUEUED→SENDING update so no email goes out twice. Failed rows can be requeued from the admin.
+- Cron-friendly management commands: `queue_reminders` (one deduped reminder per user with open tasks today, regenerating habit tasks first), `queue_digest` (weekly opt-in digest built from real activity counts; skips inactive users and empty weeks) and `check_email --to ...` to verify SMTP settings with one test message.
+- Per-user notification preferences: a master email toggle, a weekly digest opt-in and an email language that follows the interface language picked through the language switcher.
+- `.env.example` documents the new settings and the scheduler entries for the three commands.
+
+### Changed
+
+- With no explicit `EMAIL_BACKEND`, configuring `EMAIL_HOST` now switches the app to the SMTP backend automatically (console otherwise), which also enables password recovery; new `EMAIL_USE_SSL` and `EMAIL_TIMEOUT` settings cover port-465 providers and slow relays, and setting both TLS and SSL fails fast.
+
 ## [1.1.0] — 2026-12-03
 
 ### Changed
