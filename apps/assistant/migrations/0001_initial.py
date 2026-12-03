@@ -1,4 +1,3 @@
-# Generated manually for the planning assistant.
 import django.db.models.deletion
 import uuid
 from django.conf import settings

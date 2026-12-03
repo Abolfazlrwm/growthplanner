@@ -120,8 +120,8 @@ OUTPUT_SCHEMA: dict[str, Any] = {
 
 def _api_config() -> tuple[str, str]:
     """Read server-only credentials at call time, never from client input."""
-    api_url = os.environ.get("MANUS_API_URL") or os.environ.get("BUILT_IN_FORGE_API_URL")
-    api_key = os.environ.get("MANUS_API_KEY") or os.environ.get("BUILT_IN_FORGE_API_KEY")
+    api_url = os.environ.get("AI_API_URL")
+    api_key = os.environ.get("AI_API_KEY")
     if not api_url or not api_key:
         raise ProviderUnavailable()
     base = api_url.rstrip("/")
@@ -324,10 +324,9 @@ def validate_output(data: dict[str, Any], *, user) -> ValidatedOutput:
 
 def _provider_body(messages: list[dict[str, str]], *, structured: bool) -> dict[str, Any]:
     body: dict[str, Any] = {
-        "model": os.environ.get("AI_MODEL", "gpt-6-luna"),
+        "model": os.environ.get("AI_MODEL", "gpt-4o-mini"),
         "messages": messages,
-        "max_completion_tokens": 1_800,
-        "reasoning": {"effort": "low"},
+        "max_tokens": 1_800,
     }
     if structured:
         body["response_format"] = {"type": "json_schema", "json_schema": OUTPUT_SCHEMA}

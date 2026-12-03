@@ -11,6 +11,6 @@ Endpoints (all authenticated, POST endpoints require CSRF):
 - `POST /assistant/accept/` — explicit task-draft confirmation
 - `POST /assistant/clear/` — deletes the requesting user's conversation history
 
-The server reads only `MANUS_API_URL` / `MANUS_API_KEY` at runtime, with the
-legacy `BUILT_IN_FORGE_API_URL` / `BUILT_IN_FORGE_API_KEY` aliases supported.
-No key is rendered into HTML or JavaScript. `AI_MODEL` defaults to `gpt-6-luna`.
+The server reads only `AI_API_URL` / `AI_API_KEY` at runtime. No key is
+rendered into HTML or JavaScript. `AI_MODEL` defaults to `gpt-4o-mini` and can
+be set to any chat model the configured endpoint actually serves.
