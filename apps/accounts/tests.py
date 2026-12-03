@@ -127,8 +127,15 @@ class DeleteAccountTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertTrue(User.objects.filter(pk=self.user.pk).exists())
 
-    def test_post_deletes_the_account_and_logs_out(self):
-        response = self.client.post(reverse("accounts:delete"))
+    def test_post_with_wrong_password_keeps_the_account(self):
+        response = self.client.post(reverse("accounts:delete"), {"password": "not-the-password"})
+        self.assertEqual(response.status_code, 400)
+        self.assertContains(response, "رمز عبور درست نیست", status_code=400)
+        self.assertTrue(User.objects.filter(pk=self.user.pk).exists())
+        self.assertIn("_auth_user_id", self.client.session)
+
+    def test_post_with_password_deletes_the_account_and_logs_out(self):
+        response = self.client.post(reverse("accounts:delete"), {"password": GOOD_PASSWORD})
         self.assertRedirects(response, reverse("accounts:login"))
         self.assertFalse(User.objects.filter(pk=self.user.pk).exists())
         self.assertNotIn("_auth_user_id", self.client.session)
