@@ -14,6 +14,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 - The README documents Vercel Cron as the primary scheduler and keeps the opt-in GitHub Actions workflow (`.github/workflows/cron.yml`) as the alternative path that needs `DATABASE_URL` as a repo secret.
 
+### Fixed
+
+- Production databases now get their migrations applied: the Vercel build command runs `python manage.py migrate --noinput` before `collectstatic`. The first cron run exposed that the notification tables (`notifications_notificationpreference`, `notifications_emailoutbox`) were missing on production because no deploy had ever migrated.
+
 ## [1.4.0] — 2026-12-03
 
 ### Added
