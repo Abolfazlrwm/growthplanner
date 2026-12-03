@@ -1,0 +1,46 @@
+name: Scheduled jobs
+on:
+  schedule:
+    # 04:30 UTC ≈ 08:00 Asia/Tehran, once a day.
+    - cron: "30 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cron-jobs
+  cancel-in-progress: false
+
+# Runs the v1.2.0 notification commands against the production database.
+# Inert until enabled: create the repository variable CRON_ENABLED=true and add the
+# repository secrets below (Settings → Secrets and variables → Actions).
+# The DATABASE_URL host must accept connections from GitHub Actions runners.
+jobs:
+  notifications:
+    if: vars.CRON_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SECRET_KEY: ${{ secrets.DJANGO_SECRET_KEY }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      EMAIL_HOST: ${{ secrets.EMAIL_HOST }}
+      EMAIL_HOST_USER: ${{ secrets.EMAIL_HOST_USER }}
+      EMAIL_HOST_PASSWORD: ${{ secrets.EMAIL_HOST_PASSWORD }}
+      EMAIL_PORT: ${{ vars.EMAIL_PORT || '587' }}
+      EMAIL_USE_TLS: ${{ vars.EMAIL_USE_TLS || 'True' }}
+      DEFAULT_FROM_EMAIL: ${{ vars.DEFAULT_FROM_EMAIL || 'GrowthPlanner <no-reply@example.com>' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: "pip"
+      - name: Install pinned dependencies
+        run: pip install -r requirements.txt
+      - name: Queue today's reminders (idempotent)
+        run: python manage.py queue_reminders
+      - name: Queue weekly digest (self-dedupes, sends once a week)
+        run: python manage.py queue_digest
+      - name: Send queued email with retries
+        run: python manage.py send_notifications

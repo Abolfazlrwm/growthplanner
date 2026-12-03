@@ -3,6 +3,13 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project versions with [SemVer](https://semver.org/).
 
+## [1.3.0] — 2026-12-03
+
+### Added
+
+- The command palette (`Ctrl/⌘+K` or `/`) now searches the user's own tasks, goals and active habits live as they type (`GET /cmdk/?q=…`): a typed fragment jumps straight to that task's day, that goal's detail or that habit. Results merge after the navigation matches, keyboard selection stays put, stale answers for superseded queries are dropped and short queries never hit the database. Date hints come out in the visitor's language (Jalali Persian digits or Gregorian English).
+- `.github/workflows/cron.yml` runs the notification commands daily at 08:00 Asia/Tehran against the production database (`queue_reminders`, `queue_digest`, `send_notifications`). It stays inert until the repository variable `CRON_ENABLED` is `true` and the `DJANGO_SECRET_KEY` / `DATABASE_URL` (plus optional SMTP) secrets exist, and it can also be triggered manually.
+
 ## [1.2.0] — 2026-12-03
 
 ### Added
