@@ -7,6 +7,7 @@ from django.db import connection
 from django.db.models import Avg, Count, Q
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
@@ -15,6 +16,7 @@ from apps.core.badges import compute_badges
 from apps.core.focus import FOCUS_MAX_MINUTES, FOCUS_MIN_MINUTES, focus_summary
 from apps.core.insights import compute_insights
 from apps.goals.models import Goal, GoalStatus
+from apps.habits.models import Habit
 from apps.habits.services import sync_habits_for_date
 from apps.journal.forms import DayNoteForm
 from apps.journal.models import DayNote
@@ -380,3 +382,43 @@ def set_language(request, code):
             pref.lang = code
             pref.save(update_fields=["lang", "updated_at"])
     return response
+
+
+CMDK_MIN_QUERY = 2
+CMDK_LIMITS = {"tasks": 5, "goals": 3, "habits": 3}
+
+
+@login_required
+def cmdk_search(request):
+    """Live JSON search for the command palette: the user's tasks, goals and habits.
+
+    Deliberately small and cheap: icontains on the title only, a handful of rows each,
+    so an index-less LIKE on personal tables stays fast enough for keystroke queries.
+    """
+    query = (request.GET.get("q") or "").strip()
+    if len(query) < CMDK_MIN_QUERY:
+        return JsonResponse({"results": []})
+    results = []
+    for task in (
+        Task.objects.filter(user=request.user, title__icontains=query)
+        .select_related("goal").order_by("-date", "id")[:CMDK_LIMITS["tasks"]]
+    ):
+        hint = day_number(task.date) + (f" · {task.goal.title}" if task.goal else "")
+        results.append({
+            "kind": "task", "label": task.title, "hint": hint,
+            "url": f"{reverse('tasks:list')}?date={task.date.isoformat()}",
+        })
+    for goal in Goal.objects.filter(user=request.user, title__icontains=query)[:CMDK_LIMITS["goals"]]:
+        results.append({
+            "kind": "goal", "label": goal.title, "hint": full_date(goal.deadline, with_weekday=False),
+            "url": reverse("goals:detail", args=[goal.pk]),
+        })
+    for habit in (
+        Habit.objects.filter(user=request.user, active=True, title__icontains=query)
+        .order_by("title")[:CMDK_LIMITS["habits"]]
+    ):
+        results.append({
+            "kind": "habit", "label": habit.title, "hint": "عادت",
+            "url": reverse("habits:detail", args=[habit.pk]),
+        })
+    return JsonResponse({"results": results}, json_dumps_params={"ensure_ascii": False})

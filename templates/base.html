@@ -40,6 +40,7 @@
 </head>
 <body class="{% block body_class %}{% if user.is_authenticated %}has-tabbar has-workspace{% endif %}{% endblock %}"
       data-sw="{% url 'core:service_worker' %}"
+      {% if user.is_authenticated %}data-cmdk-url="{% url 'core:cmdk_search' %}"{% endif %}
       hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
   {% include "includes/icons.html" %}
   <a class="skip-link" href="#main">پرش به محتوای اصلی</a>

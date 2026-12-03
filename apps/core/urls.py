@@ -10,6 +10,7 @@ urlpatterns = [
     path("sitemap.xml", discovery.sitemap, name="sitemap"),
     path("review/", views.review, name="review"),
     path("stats/", views.stats, name="stats"),
+    path("cmdk/", views.cmdk_search, name="cmdk_search"),
     path("lang/<str:code>/", views.set_language, name="set_language"),
     path("focus/", views.focus, name="focus"),
     path("focus/log/", views.focus_log, name="focus_log"),
