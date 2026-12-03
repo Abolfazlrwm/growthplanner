@@ -24,7 +24,7 @@ class TaskSerializer(serializers.ModelSerializer):
     user = serializers.PrimaryKeyRelatedField(read_only=True)
     tags = TagSerializer(many=True, read_only=True)
     tag_ids = serializers.PrimaryKeyRelatedField(
-        queryset=Tag.objects.all(), many=True, source="tags", write_only=True, required=False
+        queryset=Tag.objects.none(), many=True, source="tags", write_only=True, required=False
     )
     subtasks = SubTaskSerializer(many=True, read_only=True)
 
@@ -35,6 +35,14 @@ class TaskSerializer(serializers.ModelSerializer):
             "status", "priority", "fail_reason", "tags", "tag_ids", "subtasks", "created_at",
         ]
         read_only_fields = ["id", "user", "created_at"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        request = self.context.get("request")
+        if request is not None:
+            # Defense in depth: validate_tag_ids still checks ownership, but the
+            # choices themselves should never include another user's tags.
+            self.fields["tag_ids"].queryset = Tag.objects.filter(user=request.user)
 
     def validate_goal(self, goal):
         request = self.context.get("request")

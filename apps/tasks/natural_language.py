@@ -89,7 +89,12 @@ def _parse_numeric_date(match: re.Match[str], result: ParsedTask) -> str:
 
 
 def _parse_time(value: str, result: ParsedTask) -> dt.time | None:
-    hour, minute = int(value.split(":")[0]), int(value.split(":")[1] or 0) if ":" in value else 0
+    """Accept "9" or "9:30"; everything else (seconds, empty minutes) is an error."""
+    try:
+        hour, minute = value.split(":") if ":" in value else (value, "0")
+        hour, minute = int(hour), int(minute or 0)
+    except ValueError:
+        hour, minute = -1, -1
     if not (0 <= hour <= 23 and 0 <= minute <= 59):
         result.errors.append(f"ساعت «{value}» معتبر نیست.")
         return None
