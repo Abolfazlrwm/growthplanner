@@ -11,6 +11,7 @@
     <a href="{% url 'core:focus' %}"{% if vn == 'core:focus' %} aria-current="page"{% endif %}><svg class="i"><use href="#i-timer"/></svg>{% if ui_lang == 'en' %}Focus room{% else %}اتاق تمرکز{% endif %}</a>
     <a href="{% url 'journal:list' %}"{% if 'journal:' in vn %} aria-current="page"{% endif %}><svg class="i"><use href="#i-book"/></svg>{% if ui_lang == 'en' %}Journal{% else %}دفتر روزانه{% endif %}</a>
     <a href="{% url 'core:stats' %}"{% if vn == 'core:stats' %} aria-current="page"{% endif %}><svg class="i"><use href="#i-chart"/></svg>{% if ui_lang == 'en' %}Insights{% else %}گزارش و بینش{% endif %}</a>
+    <a href="{% url 'notifications:list' %}"{% if 'notifications:' in vn %} aria-current="page"{% endif %}><svg class="i"><use href="#i-bell"/></svg>{% if ui_lang == 'en' %}Notifications{% else %}اعلان‌ها{% endif %}{% if unread_notifications %}<span class="rail-badge">{{ unread_notifications }}</span>{% endif %}</a>
   </nav>
   <div class="rail-label">{% if ui_lang == 'en' %}A LITTLE SMARTER{% else %}یک قدم هوشمندتر{% endif %}</div>
   <nav>

@@ -715,3 +715,26 @@ EN.update({
 })
 EN.update({'شروع تکرار': 'Repeat starts on'})
 EN.update({'پیش‌نمایش نامعتبر یا منقضی شده است؛ دوباره پیش‌نمایش بگیر.': 'The preview is invalid or expired. Generate a new preview.', 'برای ذخیره، تفسیرهای هشدار‌دار را تأیید کنید.': 'Review and confirm the interpretation before saving.'})
+
+# Notifications center (v1.2.0).
+EN.update({
+    'اعلان‌ها': 'Notifications',
+    'اعلان\u200cها': 'Notifications',
+    '{d} اعلان خوانده\u200cنشده': '{} unread notifications',
+    'همه\u200cچیز خوانده شده': 'All caught up',
+    'علامت\u200cگذاری همه به\u200cعنوان خوانده\u200cشده': 'Mark all as read',
+    'جدید': 'New',
+    'هنوز اعلانی نداری': 'No notifications yet',
+    'وقتی گامی تکمیل شود، زنجیره\u200cای از عادت\u200cها ساخته شود یا کارهای امروز منتظر بمانند، همین\u200cجا خبرت می\u200cکنیم.': 'When a milestone is completed, a habit chain builds up or today’s tasks are still waiting, we will let you know here.',
+    'زنجیره عادت': 'Habit streak',
+    'نقطه عطف': 'Milestone',
+    'خلاصه هفتگی': 'Weekly digest',
+    'یادآور': 'Reminder',
+    'سیستم': 'System',
+    'پیش': 'ago',
+    '{d} ساعت': '{} hours',
+    '{d} روز': '{} days',
+    '{d} هفته': '{} weeks',
+    '{d} ماه': '{} months',
+    '{d} سال': '{} years',
+})

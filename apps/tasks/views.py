@@ -68,6 +68,11 @@ def task_set_status(request, pk, status):
     task = get_object_or_404(Task, pk=pk, user=request.user)
     task.status = status
     task.save(update_fields=["status"])
+    if status == TaskStatus.DONE:
+        from apps.notifications.services import on_task_completed
+
+        task._ui_lang = getattr(request, "ui_lang", "fa")
+        on_task_completed(task)
     return render(request, "tasks/_task_row.html", {"task": task})
 
 

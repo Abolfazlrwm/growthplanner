@@ -371,4 +371,12 @@ def set_language(request, code):
         target = "/"
     response = redirect(target)
     response.set_cookie(LANG_COOKIE, code, max_age=COOKIE_MAX_AGE, samesite="Lax", path="/")
+    if request.user.is_authenticated:
+        # Emails are written once, outside any request, so store the chosen language.
+        from apps.notifications.models import NotificationPreference
+
+        pref, _ = NotificationPreference.objects.get_or_create(user=request.user)
+        if pref.lang != code:
+            pref.lang = code
+            pref.save(update_fields=["lang", "updated_at"])
     return response

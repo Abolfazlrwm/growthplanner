@@ -11,6 +11,7 @@ urlpatterns = [
     path("journal/", include("apps.journal.urls")),
     path("calendar/", include("apps.calendar_view.urls")),
     path("assistant/", include("apps.assistant.urls")),
+    path("notifications/", include("apps.notifications.urls")),
     path("api/", include("config.api_urls")),
     path("", include("apps.core.urls")),
 ]
