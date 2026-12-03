@@ -1,4 +1,4 @@
-"""English translations (generated from the extraction in the i18n build step).
+"""English translations used by the server-side HTML rewriter.
 
 `EN`  : Persian text/pattern -> English, used by apps.core.i18n.translate_html.
           `{}` matches anything, `{d}` matches a number only; the English side uses `{}` for each.
