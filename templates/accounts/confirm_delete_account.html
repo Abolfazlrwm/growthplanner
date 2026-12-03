@@ -12,6 +12,7 @@
     </p>
     <form method="post" class="row mt-4" style="gap:.6rem">
       {% csrf_token %}
+      {% include "includes/form_fields.html" %}
       <button type="submit" class="btn btn-danger grow">بله، حساب را حذف کن</button>
       <a href="{% url 'accounts:settings' %}" class="btn btn-ghost">انصراف</a>
     </form>

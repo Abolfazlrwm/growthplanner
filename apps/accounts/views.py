@@ -6,6 +6,7 @@ from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.views import PasswordResetView
 from django.core.serializers.json import DjangoJSONEncoder
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
@@ -20,7 +21,7 @@ from apps.habits.models import Habit
 from apps.journal.models import DayNote
 from apps.tasks.models import Task
 
-from .forms import RegistrationForm, ProfileForm
+from .forms import AccountDeleteForm, RegistrationForm, ProfileForm
 
 
 class RegisterView(CreateView):
@@ -110,17 +111,22 @@ def export_data(request):
 
 @login_required
 def delete_account(request):
-    """Confirm-then-delete the account and everything owned by it (cascades via FKs)."""
-    if request.method == "POST":
+    """Confirm-then-delete the account and everything owned by it (cascades via FKs).
+
+    The password is requested again so a hijacked session alone cannot destroy the data.
+    """
+    form = AccountDeleteForm(request.POST or None, user=request.user)
+    if request.method == "POST" and form.is_valid():
         user = request.user
         logout(request)
         user.delete()
         messages.success(request, "حساب کاربری‌ات با موفقیت حذف شد.")
         return redirect("accounts:login")
-    return render(request, "accounts/confirm_delete_account.html")
-
-
-from django.contrib.auth.views import PasswordResetView
+    return render(
+        request, "accounts/confirm_delete_account.html",
+        {"form": form},
+        status=400 if request.method == "POST" else 200,
+    )
 
 
 class ManagedPasswordResetView(PasswordResetView):

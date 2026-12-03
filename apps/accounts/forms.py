@@ -35,3 +35,23 @@ class ProfileForm(StyledFormMixin, forms.ModelForm):
         if email and get_user_model().objects.filter(email__iexact=email).exclude(pk=self.instance.pk).exists():
             raise forms.ValidationError("این ایمیل قبلاً ثبت شده است.")
         return email
+
+
+class AccountDeleteForm(StyledFormMixin, forms.Form):
+    """Deleting the account is irreversible, so the password must be re-entered."""
+
+    password = forms.CharField(
+        label="برای تأیید، رمز عبورت را وارد کن",
+        strip=False,
+        widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
+    )
+
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+
+    def clean_password(self):
+        password = self.cleaned_data["password"]
+        if self.user is None or not self.user.check_password(password):
+            raise forms.ValidationError("رمز عبور درست نیست.")
+        return password
