@@ -36,7 +36,7 @@ class HabitFormMixin:
         return kwargs
 
 
-class HabitCreateView(HabitFormMixin, UserOwnedMixin, CreateView):
+class HabitCreateView(HabitFormMixin, CreateView):
     model = Habit
     form_class = HabitForm
     template_name = "habits/form.html"
