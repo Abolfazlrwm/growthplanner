@@ -69,7 +69,9 @@ def month_view(request, year=None, month=None):
         month_name, year_label = EN_MONTHS[month - 1], str(year)
         is_current = (year, month) == (today.year, today.month)
     else:
-        if year is None or month is None or year >= 1900 or not (1 <= month <= 12):
+        # Jalali months the parser accepts elsewhere: 1300–1599; anything
+        # Gregorian-looking falls back to the current month.
+        if year is None or month is None or not (1300 <= year <= 1599 and 1 <= month <= 12):
             year, month = today_j.year, today_j.month
         grid = build_month_grid(year, month)
         prev_year, prev_m = prev_month(year, month)
