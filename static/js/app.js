@@ -226,11 +226,19 @@
       else if (e.key === "Escape") { e.preventDefault(); closePalette(); }
     });
   }
+  var cmdkUrl = doc.body.dataset.cmdkUrl || "", cmdkSeq = 0, cmdkTimer = null;
   function renderPalette() {
     var q = palette.querySelector(".palette-input").value.trim().toLowerCase();
     var all = collectCommands();
     paletteItems = q ? all.filter(function (c) { return (c.label + " " + c.hint).toLowerCase().indexOf(q) !== -1; }) : all;
     paletteIdx = 0;
+    renderList();
+    if (cmdkUrl && q.length >= 2) {
+      if (cmdkTimer) clearTimeout(cmdkTimer);
+      cmdkTimer = setTimeout(function () { cmdkFetch(q); }, 150);
+    }
+  }
+  function renderList() {
     var list = palette.querySelector(".palette-list");
     list.innerHTML = "";
     if (!paletteItems.length) {
@@ -238,11 +246,31 @@
     }
     paletteItems.forEach(function (c, i) {
       var li = doc.createElement("li"); li.dataset.i = i; li.setAttribute("role", "option");
-      li.innerHTML = '<svg class="i" aria-hidden="true"><use href="' + c.icon + '"/></svg><span><b></b><small></small></span>';
+      li.innerHTML = '<svg class="i" aria-hidden="true"><use href="' + (c.icon || "#i-search") + '"/></svg><span><b></b><small></small></span>';
       li.querySelector("b").textContent = c.label; li.querySelector("small").textContent = c.hint;
       list.appendChild(li);
     });
     markPalette();
+  }
+  // Live server results (tasks, goals, habits) merged after the nav matches.
+  function cmdkFetch(q) {
+    var seq = ++cmdkSeq;
+    fetch(cmdkUrl + "?q=" + encodeURIComponent(q), { headers: { "Accept": "application/json" } })
+      .then(function (r) { return r.ok ? r.json() : { results: [] }; })
+      .then(function (data) {
+        if (!palette || palette.hidden || seq !== cmdkSeq) return;  // closed or superseded
+        if (palette.querySelector(".palette-input").value.trim().toLowerCase() !== q) return;
+        paletteItems = paletteItems.filter(function (c) { return !c.server; });
+        (data.results || []).forEach(function (r) {
+          paletteItems.push({
+            server: true, label: r.label, hint: T(r.hint || ""), href: r.url,
+            icon: { task: "#i-tasks", goal: "#i-goals", habit: "#i-habits" }[r.kind] || "#i-search",
+          });
+        });
+        paletteIdx = Math.min(paletteIdx, Math.max(0, paletteItems.length - 1));
+        renderList();
+      })
+      .catch(function () { /* offline or cancelled: the nav matches still work */ });
   }
   function markPalette() {
     palette.querySelectorAll("li[data-i]").forEach(function (li, i) {

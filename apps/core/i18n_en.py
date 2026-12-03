@@ -634,6 +634,7 @@ JS_EN = {
     'تغییر پوسته\u200cی روشن/تاریک': 'Switch light/dark theme',
     'میان\u200cبر': 'Shortcut',
     'چیزی پیدا نشد.': 'Nothing found.',
+    'عادت': 'Habit',
     'یه مشکلی پیش اومد؛ دوباره امتحان کن.': 'Something went wrong; please try again.',
     'اتصال اینترنت قطع است. دوباره امتحان کن.': 'You’re offline. Please try again.',
     'جابه\u200cجایی انجام نشد.': 'The move didn’t work.',
