@@ -3,6 +3,13 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project versions with [SemVer](https://semver.org/).
 
+## [1.4.0] — 2026-12-03
+
+### Added
+
+- The mobile phase starts: `mobile/` is a typed Expo (React Native) app that talks to the existing DRF API — token login (`POST /api/token/`, token kept in AsyncStorage), a Today screen with task creation, optimistic done/undone toggling and pull-to-refresh, fa/en strings with forced RTL for Persian and automatic light/dark theming. The API base URL is a build-time `EXPO_PUBLIC_API_URL` variable defaulting to the production site, and a Google sign-in button ships disabled until the OAuth Client ID is registered.
+- `mobile/README.md` documents running against the production API or a local Django server, typechecking (`npm run typecheck`) and building an installable APK with EAS.
+
 ## [1.3.0] — 2026-12-03
 
 ### Added
