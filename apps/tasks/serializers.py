@@ -31,10 +31,12 @@ class TaskSerializer(serializers.ModelSerializer):
     class Meta:
         model = Task
         fields = [
-            "id", "user", "title", "goal", "date", "start_time", "end_time",
+            "id", "user", "title", "goal", "habit", "date", "start_time", "end_time",
             "status", "priority", "fail_reason", "tags", "tag_ids", "subtasks", "created_at",
         ]
-        read_only_fields = ["id", "user", "created_at"]
+        # habit is read-only: habit occurrences are generated server-side by the
+        # sync service, and the mobile app uses the id to map tasks to habits.
+        read_only_fields = ["id", "user", "habit", "created_at"]
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

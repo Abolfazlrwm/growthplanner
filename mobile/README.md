@@ -51,12 +51,13 @@ mobile/
 ├── App.tsx                    # دروازهٔ احراز هویت + تم
 ├── index.ts                   # ثبت root و فعال‌سازی RTL
 ├── src/
-│   ├── api.ts                 # کلاینت تایپ‌دار DRF (توکن، تسک‌ها)
+│   ├── api.ts                 # کلاینت تایپ‌دار DRF (توکن، تسک‌ها، عادت‌ها)
 │   ├── config.ts              # آدرس API از EXPO_PUBLIC_API_URL
 │   ├── i18n.ts                # رشته‌های fa/en
 │   ├── store.ts               # ذخیرهٔ توکن و زبان (AsyncStorage)
 │   ├── theme.ts               # رنگ‌های روشن/تاریک
 │   └── screens/
 │       ├── LoginScreen.tsx
-│       └── TodayScreen.tsx
+│       ├── TodayScreen.tsx
+│       └── HabitsScreen.tsx   # تب عادت‌ها با نوار روز هفته و تکمیل تسک امروز
 ```

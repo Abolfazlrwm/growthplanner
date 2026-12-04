@@ -14,8 +14,23 @@ export type Task = {
   status: TaskStatus | string;
   priority?: string;
   notes?: string | null;
+  /** Present when the task is a habit occurrence generated server-side. */
+  habit?: number | null;
   tags?: Tag[];
   subtasks?: SubTask[];
+};
+
+export type Habit = {
+  id: number;
+  title: string;
+  goal: number | null;
+  /** 0=Saturday..6=Friday. */
+  weekdays: number[];
+  start_time: string | null;
+  end_time: string | null;
+  priority: string;
+  active: boolean;
+  starts_on: string | null;
 };
 
 export type Paged<T> = {
@@ -64,18 +79,24 @@ export async function login(username: string, password: string): Promise<string>
   return data.token;
 }
 
-/** Collects list pages up to `max` items so the Today screen sees every task. */
-export async function listTasks(token: string, max = 100): Promise<Task[]> {
-  const out: Task[] = [];
-  let path: string = "/api/tasks/";
+/** Walks the paginated list endpoint up to `max` items. */
+async function listAll<T>(basePath: string, token: string, max = 100): Promise<T[]> {
+  const out: T[] = [];
+  let path: string = basePath;
   for (let page = 0; page < 5 && out.length < max; page += 1) {
-    const data: Paged<Task> = await request<Paged<Task>>(path, { token });
+    const data: Paged<T> = await request<Paged<T>>(path, { token });
     out.push(...data.results);
     if (!data.next) break;
     path = data.next.replace(API_BASE_URL, "");
   }
   return out;
 }
+
+export const listTasks = (token: string, max = 100): Promise<Task[]> =>
+  listAll<Task>("/api/tasks/", token, max);
+
+export const listHabits = (token: string, max = 100): Promise<Habit[]> =>
+  listAll<Habit>("/api/habits/", token, max);
 
 export function createTask(token: string, payload: { title: string; date: string }): Promise<Task> {
   return request<Task>("/api/tasks/", {

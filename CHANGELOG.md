@@ -3,6 +3,17 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project versions with [SemVer](https://semver.org/).
 
+## [1.6.0] — 2026-12-04
+
+### Added
+
+- The mobile app gains a Habits tab: active habits from `/api/habits/` grouped into "today's habits" (weekday-scheduled, with the generated task's done/undone toggle and time range) and "other habits", a weekday strip per habit using the server's 0=Saturday convention, and a bottom tab bar (Today / Habits). `listHabits` walks pagination exactly like `listTasks`.
+- `TaskSerializer` exposes the read-only `habit` id so clients can map habit occurrences to their habits.
+
+### Fixed
+
+- All 47 Dependabot alerts are resolved. They came from the mobile build toolchain's transitive npm dependencies (`tar` critical, `@xmldom/xmldom` high, `postcss`, `image-size`, `glob`, `minimatch`, `uuid` — none ship in the app runtime). `npm update` plus explicit `overrides` pin every package to its patched version (`@xmldom/xmldom` 0.8.15, `postcss` ^8.5.23, `tar` ^8.0.2, `image-size` ^2.0.3, `uuid` ^11.1.1, `glob` ^14.0.7, `minimatch` ^11.0.8); `npm audit` now reports 0 vulnerabilities and the Metro android bundle still builds (559 modules).
+
 ## [1.5.0] — 2026-12-03
 
 ### Added

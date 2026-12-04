@@ -23,6 +23,12 @@ const STRINGS = {
   retry: { fa: "تلاش دوباره", en: "Retry" },
   loading: { fa: "در حال بارگذاری…", en: "Loading…" },
   logout: { fa: "خروج", en: "Sign out" },
+  habits: { fa: "عادت‌ها", en: "Habits" },
+  todayTab: { fa: "امروز", en: "Today" },
+  habitsToday: { fa: "عادت‌های امروز", en: "Today's habits" },
+  habitsOther: { fa: "دیگر عادت‌ها", en: "Other habits" },
+  emptyHabits: { fa: "هنوز عادتی نساخته‌ای — از سایت اضافه کن", en: "No habits yet — add one on the web app" },
+  notGenerated: { fa: "تسک امروزش هنوز ساخته نشده", en: "Today's task is not generated yet" },
 } satisfies Record<string, Record<Lang, string>>;
 
 export type StringKey = keyof typeof STRINGS;
@@ -30,3 +36,9 @@ export type StringKey = keyof typeof STRINGS;
 export const t = (lang: Lang, key: StringKey): string => STRINGS[key][lang];
 export const isRTL = (lang: Lang): boolean => lang === "fa";
 export const otherLang = (lang: Lang): Lang => (lang === "fa" ? "en" : "fa");
+
+/** Habit weekdays are 0=Saturday..6=Friday, matching the server's convention. */
+export const WEEKDAY_LETTERS: Record<Lang, string[]> = {
+  fa: ["ش", "ی", "د", "س", "چ", "پ", "ج"],
+  en: ["Sa", "Su", "Mo", "Tu", "We", "Th", "Fr"],
+};

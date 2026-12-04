@@ -128,7 +128,7 @@ curl -H "Authorization: Bearer <CRON_SECRET_ALT>" https://growthplanner-kappa.ve
 
 ### اپ موبایل (شروع‌شده)
 
-`mobile/` اسکلت اپ Expo/React Native است که به همین API وصل است: ورود با توکن (`POST /api/token/`)، صفحهٔ «امروز» با افزودن و تکمیل تسک، فارسی/انگلیسی با RTL و پوستهٔ خودکار. راهنمای اجرا و ساخت APK در `mobile/README.md`؛ دکمهٔ ورود با گوگل از قبل کدنویسی شده و پس از ثبت OAuth Client ID با `expo-auth-session` فعال می‌شود.
+`mobile/` اسکلت اپ Expo/React Native است که به همین API وصل است: ورود با توکن (`POST /api/token/`)، صفحهٔ «امروز» با افزودن و تکمیل تسک، تب «عادت‌ها» با نوار روزهای هفته و تکمیل تسک عادتِ امروز، فارسی/انگلیسی با RTL و پوستهٔ خودکار، و نوار تب پایین. راهنمای اجرا و ساخت APK در `mobile/README.md`؛ دکمهٔ ورود با گوگل از قبل کدنویسی شده و پس از ثبت OAuth Client ID با `expo-auth-session` فعال می‌شود. وابسته‌های npm با `overrides` روی نسخه‌های وصله‌شده قفل شده‌اند (`npm audit` صفر).
 
 ## بررسی و تست
 

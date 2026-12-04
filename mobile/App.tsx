@@ -2,21 +2,27 @@ import { useCallback, useEffect, useState } from "react";
 import { StatusBar } from "expo-status-bar";
 import {
   ActivityIndicator,
+  Pressable,
   SafeAreaView,
   StyleSheet,
+  Text,
   View,
 } from "react-native";
 import LoginScreen from "./src/screens/LoginScreen";
 import TodayScreen from "./src/screens/TodayScreen";
+import HabitsScreen from "./src/screens/HabitsScreen";
 import { loadLang, loadToken } from "./src/store";
-import { Lang } from "./src/i18n";
+import { Lang, t } from "./src/i18n";
 import { useTheme } from "./src/theme";
+
+type TabKey = "today" | "habits";
 
 export default function App() {
   const theme = useTheme();
   const [booting, setBooting] = useState(true);
   const [token, setToken] = useState<string | null>(null);
   const [lang, setLang] = useState<Lang>("fa");
+  const [tab, setTab] = useState<TabKey>("today");
 
   useEffect(() => {
     (async () => {
@@ -38,7 +44,30 @@ export default function App() {
           <ActivityIndicator size="large" color={theme.primary} />
         </View>
       ) : token ? (
-        <TodayScreen token={token} lang={lang} setLang={setLang} onLogout={onLogout} />
+        <>
+          <View style={styles.screen}>
+            {tab === "today" ? (
+              <TodayScreen token={token} lang={lang} setLang={setLang} onLogout={onLogout} />
+            ) : (
+              <HabitsScreen token={token} lang={lang} setLang={setLang} />
+            )}
+          </View>
+          <View style={[styles.tabbar, { backgroundColor: theme.card, borderTopColor: theme.border }]}>
+            {(["today", "habits"] as TabKey[]).map((key) => (
+              <Pressable key={key} style={styles.tabBtn} onPress={() => setTab(key)}>
+                <Text
+                  style={[
+                    styles.tabText,
+                    { color: tab === key ? theme.primary : theme.faint },
+                    tab === key && styles.tabActive,
+                  ]}
+                >
+                  {t(lang, key === "today" ? "todayTab" : "habits")}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        </>
       ) : (
         <LoginScreen lang={lang} setLang={setLang} onLoggedIn={onLoggedIn} />
       )}
@@ -49,4 +78,9 @@ export default function App() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   center: { flex: 1, alignItems: "center", justifyContent: "center" },
+  screen: { flex: 1 },
+  tabbar: { flexDirection: "row", borderTopWidth: 1 },
+  tabBtn: { flex: 1, alignItems: "center", paddingVertical: 12 },
+  tabText: { fontSize: 14, fontWeight: "600" },
+  tabActive: { fontSize: 14, fontWeight: "700" },
 });
