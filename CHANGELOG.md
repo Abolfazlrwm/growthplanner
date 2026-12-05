@@ -3,6 +3,12 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project versions with [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- CI now typechecks the Expo app, audits its npm dependency tree and exports an Android bundle; Dependabot checks the `mobile/` npm dependencies weekly.
+
 ## [1.6.0] — 2026-12-04
 
 ### Added
