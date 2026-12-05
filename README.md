@@ -106,7 +106,7 @@ sh entrypoint.sh
 
 ### کارهای زمان‌بندی‌شده (Vercel Cron)
 
-`vercel.json` یک cron روزانه به `/jobs/run/` دارد (۰۴:۳۰ UTC ≈ ۰۸:۰۰ تهران؛ روی پلن Hobby اجرا در بازهٔ همان ساعت انجام می‌شود). این endpoint با توکن bearer محافظت می‌شود و دو توکن می‌پذیرد: `CRON_SECRET` که Vercel هنگام استقرار cron خودش می‌سازد، و `CRON_SECRET_ALT` که عملاتور می‌تواند برای تست دستی تعیین کند. به این شکل رشتهٔ اتصال دیتابیس هرگز از Vercel خارج نمی‌شود. تست دستی:
+`vercel.json` یک cron روزانه به `/jobs/run/` دارد (۰۴:۳۰ UTC ≈ ۰۸:۰۰ تهران؛ روی پلن Hobby اجرا در بازهٔ همان ساعت انجام می‌شود). این endpoint با توکن bearer محافظت می‌شود و دو توکن می‌پذیرد: `CRON_SECRET` که Vercel هنگام استقرار cron خودش می‌سازد، و `CRON_SECRET_ALT` که اپراتور می‌تواند برای تست دستی تعیین کند. به این شکل رشتهٔ اتصال دیتابیس هرگز از Vercel خارج نمی‌شود. تست دستی:
 
 ```bash
 curl -H "Authorization: Bearer <CRON_SECRET_ALT>" https://growthplanner-kappa.vercel.app/jobs/run/
