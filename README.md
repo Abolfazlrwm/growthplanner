@@ -143,7 +143,7 @@ python manage.py spectacular --file /tmp/openapi.yml --validate
 node --check static/js/assistant.js
 ```
 
-CI شامل اجرای تست‌ها، بررسی migration drift، collectstatic در حالت تولید و Docker build است. تغییرات هر نسخه در [CHANGELOG.md](CHANGELOG.md) ثبت می‌شود.
+CI شامل اجرای ۴۴۳ تست بک‌اند، بررسی migration drift، collectstatic در حالت تولید و Docker build است. job جداگانهٔ موبایل نیز TypeScript، `npm audit` و export باندل Android را بررسی می‌کند. Dependabot وابستگی‌های npm در `mobile/` را هفتگی بررسی می‌کند. تغییرات هر نسخه در [CHANGELOG.md](CHANGELOG.md) ثبت می‌شود.
 
 ## مرحلهٔ بعد، نه ادعای امکانات فعلی
 
