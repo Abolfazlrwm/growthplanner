@@ -7,6 +7,7 @@ from collections import defaultdict
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core import signing
+from django.core.paginator import Paginator
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -114,6 +115,9 @@ def smart_add(request):
     }, status=422)
 
 
+BOARD_PAGE_SIZE = 150
+
+
 @login_required
 def board(request):
     """An owner-scoped board of every dated task, with intentionally simple server filters."""
@@ -131,18 +135,33 @@ def board(request):
     tag_id = parse_id(raw_tag)
     if tag_id:
         tasks = tasks.filter(tags__id=tag_id)
-    tasks = list(tasks.order_by("date", "start_time", "id"))
+    tasks = tasks.order_by("date", "start_time", "id")
+
+    # Rendering every task was linear in account history (6,000 tasks: ~4 s and 2.6 MB
+    # of HTML). Pages stay chronological; without an explicit page the board opens on
+    # the page that contains today instead of the oldest history.
+    paginator = Paginator(tasks, BOARD_PAGE_SIZE)
+    raw_page = request.GET.get("page")
+    if raw_page is None:
+        earlier = tasks.filter(date__lt=timezone.localdate()).count()
+        raw_page = min(earlier // BOARD_PAGE_SIZE + 1, paginator.num_pages)
+    page = paginator.get_page(raw_page)
 
     grouped = []
     by_date: dict[dt.date, list[Task]] = defaultdict(list)
-    for task in tasks:
+    for task in page.object_list:
         by_date[task.date].append(task)
     for date, day_tasks in by_date.items():
         grouped.append({"date": date, "tasks": day_tasks})
 
+    filters = request.GET.copy()
+    filters.pop("page", None)
+
     return render(request, "tasks/board.html", {
         "groups": grouped,
-        "tasks_count": len(tasks),
+        "page": page,
+        "filter_query": filters.urlencode(),
+        "tasks_count": paginator.count,
         "query": query,
         "current_status": status,
         "current_priority": priority,
