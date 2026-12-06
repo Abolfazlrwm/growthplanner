@@ -13,6 +13,45 @@ JALALI_WEEKDAYS = ("شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه"
 FRIDAY_WEEKDAY = 6
 _PERSIAN_DIGITS = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
 
+# The planner's supported calendar span, shared by the natural-language parser and the
+# month view: Jalali years 1300-1599 (Gregorian 1921-03-21 .. 2221-03-20). Dates far
+# outside it cannot be converted to Jalali at all (e.g. 0001-01-01 or 9999-12-31), so
+# letting one into the database made every page that renders it fail with HTTP 500.
+MIN_JALALI_YEAR = 1300
+MAX_JALALI_YEAR = 1599
+PLANNER_MIN_DATE = jdatetime.date(MIN_JALALI_YEAR, 1, 1).togregorian()
+PLANNER_MAX_DATE = jdatetime.date(MAX_JALALI_YEAR + 1, 1, 1).togregorian() - dt.timedelta(days=1)
+
+
+def is_planner_date(value: dt.date) -> bool:
+    """True when `value` lies inside the supported Jalali 1300-1599 span."""
+    if isinstance(value, dt.datetime):
+        value = value.date()
+    return PLANNER_MIN_DATE <= value <= PLANNER_MAX_DATE
+
+
+def validate_planner_date(value: dt.date) -> None:
+    """Model/form/serializer validator for every user-entered planner date."""
+    from django.core.exceptions import ValidationError
+
+    if value is not None and not is_planner_date(value):
+        raise ValidationError(
+            "تاریخ باید بین %(min)s و %(max)s باشد.",
+            code="date_out_of_range",
+            params={"min": PLANNER_MIN_DATE.isoformat(), "max": PLANNER_MAX_DATE.isoformat()},
+        )
+
+
+def parse_planner_date(raw) -> dt.date | None:
+    """Parse an ISO date from a URL or form value; None when malformed or out of range."""
+    if not isinstance(raw, str):
+        return None
+    try:
+        value = dt.date.fromisoformat(raw.strip())
+    except ValueError:
+        return None
+    return value if is_planner_date(value) else None
+
 
 def to_jalali(value: dt.date) -> jdatetime.date:
     """Convert a date or datetime (aware datetimes use the current timezone)."""

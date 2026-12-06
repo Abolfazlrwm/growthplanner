@@ -4,6 +4,8 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
 
+from utils.jalali import validate_planner_date
+
 
 class Habit(models.Model):
     """A recurring task template (e.g. 'ورزش صبحگاهی', هر روز یا روزهای خاصی از هفته)."""
@@ -31,7 +33,7 @@ class Habit(models.Model):
     created_at = models.DateTimeField("زمان ایجاد", auto_now_add=True)
     priority = models.CharField("اولویت", max_length=10, choices=[("low", "کم"), ("medium", "متوسط"), ("high", "زیاد")], default="medium")
     tags = models.ManyToManyField("tasks.Tag", blank=True, related_name="habits", verbose_name="برچسب‌ها")
-    starts_on = models.DateField("شروع تکرار", null=True, blank=True)
+    starts_on = models.DateField("شروع تکرار", null=True, blank=True, validators=[validate_planner_date])
 
     class Meta:
         verbose_name = "عادت"

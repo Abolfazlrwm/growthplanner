@@ -12,6 +12,7 @@ from django.views.decorators.http import require_POST
 from apps.habits.services import sync_habits_for_date
 from apps.journal.forms import DayNoteForm
 from apps.journal.models import DayNote
+from utils.jalali import parse_planner_date
 from utils.params import parse_id
 
 from .forms import FailTaskForm, SubTaskForm, TaskDetailForm, TaskForm
@@ -20,13 +21,9 @@ from .models import OPEN_STATUSES, SubTask, Task, TaskStatus
 
 
 def _get_date(request):
+    """The requested day, falling back to today when missing, malformed or out of range."""
     raw = request.GET.get("date") or request.POST.get("date")
-    if raw:
-        try:
-            return dt.date.fromisoformat(raw)
-        except ValueError:
-            pass
-    return timezone.localdate()
+    return parse_planner_date(raw) or timezone.localdate()
 
 
 @login_required

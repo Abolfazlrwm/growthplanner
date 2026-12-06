@@ -6,6 +6,8 @@ from django.db.models import Case, F, IntegerField, Q, Value, When
 from django.utils import timezone
 from datetime import timedelta
 
+from utils.jalali import validate_planner_date
+
 
 class TaskStatus(models.TextChoices):
     TODO = "todo", "انجام نشده"
@@ -66,7 +68,7 @@ class Task(models.Model):
         help_text="اگر این تسک از یک عادت تکرارشونده ساخته شده، اینجا مشخص می‌شود.",
     )
     title = models.CharField("عنوان", max_length=200)
-    date = models.DateField("تاریخ", default=timezone.localdate)
+    date = models.DateField("تاریخ", default=timezone.localdate, validators=[validate_planner_date])
     start_time = models.TimeField("ساعت شروع", null=True, blank=True)
     end_time = models.TimeField("ساعت پایان", null=True, blank=True)
     status = models.CharField(
@@ -233,7 +235,7 @@ class FocusSession(models.Model):
         related_name="focus_sessions",
         verbose_name="تسک",
     )
-    date = models.DateField("تاریخ", default=timezone.localdate)
+    date = models.DateField("تاریخ", default=timezone.localdate, validators=[validate_planner_date])
     minutes = models.PositiveSmallIntegerField("دقیقه")
     created_at = models.DateTimeField("زمان ایجاد", auto_now_add=True)
 

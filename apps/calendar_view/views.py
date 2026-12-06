@@ -10,7 +10,8 @@ from django.utils import timezone
 from apps.habits.services import sync_habits_for_date, sync_habits_for_range
 from apps.tasks.models import Task
 from utils.jalali import (
-    JALALI_MONTHS, build_month_grid, next_month, prev_month, to_jalali, to_persian_digits,
+    JALALI_MONTHS, build_month_grid, next_month, parse_planner_date, prev_month, to_jalali,
+    to_persian_digits,
 )
 
 from utils.dates import (
@@ -121,9 +122,8 @@ def day_timeline(request, date=None):
     if date is None:
         the_date = timezone.localdate()
     else:
-        try:
-            the_date = dt.date.fromisoformat(date)
-        except ValueError:
+        the_date = parse_planner_date(date)
+        if the_date is None:
             raise Http404("تاریخ نامعتبر است.")
 
     sync_habits_for_date(request.user, the_date)
@@ -152,9 +152,8 @@ def week_view(request, date=None):
     if date is None:
         anchor = timezone.localdate()
     else:
-        try:
-            anchor = dt.date.fromisoformat(date)
-        except ValueError:
+        anchor = parse_planner_date(date)
+        if anchor is None:
             raise Http404("تاریخ نامعتبر است.")
 
     start = week_start(anchor)  # Saturday in Persian, Monday in English
