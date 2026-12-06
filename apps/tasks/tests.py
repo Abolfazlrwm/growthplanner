@@ -175,7 +175,9 @@ class TaskApiTests(TestCase):
         cls.today = timezone.localdate()
 
     def test_list_requires_authentication(self):
-        self.assertEqual(self.client.get("/api/tasks/").status_code, 403)
+        response = self.client.get("/api/tasks/")
+        self.assertEqual(response.status_code, 401)
+        self.assertEqual(response["WWW-Authenticate"], "Token")
 
     def test_list_only_returns_own_tasks(self):
         Task.objects.create(user=self.user, title="من", date=self.today)

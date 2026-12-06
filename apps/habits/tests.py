@@ -222,7 +222,9 @@ class HabitApiTests(TestCase):
         Habit.objects.create(user=cls.other, title="مال دیگری")
 
     def test_list_requires_authentication(self):
-        self.assertEqual(self.client.get("/api/habits/").status_code, 403)
+        response = self.client.get("/api/habits/")
+        self.assertEqual(response.status_code, 401)
+        self.assertEqual(response["WWW-Authenticate"], "Token")
 
     def test_list_only_returns_own_habits(self):
         self.client.force_login(self.user)
