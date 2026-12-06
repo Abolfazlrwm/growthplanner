@@ -160,6 +160,15 @@ def review(request):
     return render(request, "core/_review.html", {"tasks": tasks})
 
 
+def privacy(request):
+    from .privacy import localized
+
+    return render(request, "core/privacy.html", {
+        "sections": localized(getattr(request, "ui_lang", "fa")),
+        "contact_email": settings.PRIVACY_CONTACT_EMAIL,
+    })
+
+
 def healthz(request):
     """Liveness/readiness probe for uptime monitors and load balancers.
 

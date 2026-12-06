@@ -17,5 +17,6 @@
       </form>
     </div>
     <p class="auth-foot">قبلاً ثبت‌نام کرده‌ای؟ <a href="{% url 'accounts:login' %}">ورود</a></p>
+    <p class="auth-foot text-xs">{% if ui_lang == 'en' %}<a href="{% url 'core:privacy' %}">How GrowthPlanner handles your data</a>{% else %}<a href="{% url 'core:privacy' %}">GrowthPlanner با داده‌هایت چه می‌کند</a>{% endif %}</p>
   </div>
 {% endblock %}

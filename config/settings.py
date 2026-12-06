@@ -15,6 +15,8 @@ DEBUG = env("DEBUG")
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1", "testserver"])
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 PUBLIC_ORIGIN = env("PUBLIC_ORIGIN", default="").rstrip("/")
+# Shown on /privacy/ when set: who to contact about this deployment.
+PRIVACY_CONTACT_EMAIL = env("PRIVACY_CONTACT_EMAIL", default="")
 # Bearer token for the scheduled-jobs endpoint (/jobs/run/); Vercel's own
 # auto-generated CRON_SECRET is accepted alongside it by the view itself.
 CRON_SECRET_ALT = env("CRON_SECRET_ALT", default="")

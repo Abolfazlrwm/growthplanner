@@ -14,6 +14,7 @@ urlpatterns = [
     path("lang/<str:code>/", views.set_language, name="set_language"),
     path("focus/", views.focus, name="focus"),
     path("focus/log/", views.focus_log, name="focus_log"),
+    path("privacy/", views.privacy, name="privacy"),
     path("healthz/", views.healthz, name="healthz"),
     path("jobs/run/", views.run_scheduled_jobs, name="run_scheduled_jobs"),
     path("offline/", views.offline_page, name="offline"),
