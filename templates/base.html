@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>{% block title %}رشد شخصی{% endblock %}{% block title_suffix %} · رشد شخصی{% endblock %}</title>
+  <title>{% block title %}GrowthPlanner{% endblock %}{% block title_suffix %} · GrowthPlanner{% endblock %}</title>
   {% block meta %}
   <meta name="description" content="{% block meta_description %}برنامه‌ریز روزانه‌ی فارسی با تقویم شمسی؛ اهداف، تسک‌ها و عادت‌هایت را یک‌جا مدیریت کن.{% endblock %}">
   <meta name="robots" content="{% block robots %}noindex,nofollow{% endblock %}">
@@ -17,7 +17,7 @@
   <meta name="theme-color" content="#101f1c" media="(prefers-color-scheme: dark)">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="رشد شخصی">
+  <meta name="apple-mobile-web-app-title" content="GrowthPlanner">
   {% block head_extra %}{% endblock %}
 
   <!-- Apply the saved/OS theme before first paint so there is no light→dark flash. -->
@@ -54,9 +54,9 @@
           <span class="burger-lines" aria-hidden="true"><i></i><i></i><i></i></span>
         </button>
       {% endif %}
-      <a href="{% url 'core:home' %}" class="brand" aria-label="رشد شخصی — صفحه‌ی اصلی">
+      <a href="{% url 'core:home' %}" class="brand" aria-label="GrowthPlanner — صفحه‌ی اصلی">
         <svg class="i" aria-hidden="true"><use href="#i-logo"/></svg>
-        <span>رشد شخصی</span>
+        <span>GrowthPlanner</span>
       </a>
 
       {% if user.is_authenticated %}

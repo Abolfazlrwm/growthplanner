@@ -6,12 +6,12 @@
 """
 
 EN = {
-    'صفحه پیدا نشد · رشد شخصی': 'Page not found · Personal Growth',
+    'صفحه پیدا نشد · GrowthPlanner': 'Page not found · GrowthPlanner',
     '۴۰۴': '404',
     'این صفحه پیدا نشد': 'This page could not be found',
     'لینک اشتباه است یا صفحه حذف شده.': 'The link is wrong or the page has been removed.',
     'برگشت به صفحه\u200cی اصلی': 'Back to the home page',
-    'خطای سرور · رشد شخصی': 'Server error · Personal Growth',
+    'خطای سرور · GrowthPlanner': 'Server error · GrowthPlanner',
     '۵۰۰': '500',
     'یه مشکلی پیش اومد': 'Something went wrong',
     'سرور با خطا مواجه شد. چند لحظه بعد دوباره امتحان کن.': 'The server ran into an error. Please try again in a moment.',
@@ -747,4 +747,12 @@ EN.update({
     'می‌دانم که ورود، رکوردهای فایل را به حساب فعلی اضافه می‌کند و چیزی را جایگزین نمی‌کند.':
         'I understand the import adds the file\'s records to this account and replaces nothing.',
     'ورود داده‌ها': 'Import data',
+})
+
+# Single product name (v1.8.0).
+EN.update({
+    'GrowthPlanner — صفحه\u200cی اصلی': 'GrowthPlanner — home page',
+    'به GrowthPlanner خوش آمدی': 'Welcome to GrowthPlanner',
+    'همراه رشد': 'GROWTH COMPANION',
+    'GrowthPlanner — برنامه‌ریز روزانهٔ فارسی': 'GrowthPlanner — a Persian-first daily planner',
 })
