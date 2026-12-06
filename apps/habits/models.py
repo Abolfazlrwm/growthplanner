@@ -2,7 +2,6 @@
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
-from django.db.models import Q
 
 from utils.jalali import validate_planner_date
 
@@ -52,7 +51,7 @@ class Habit(models.Model):
         try:
             days = self.weekday_list
         except (ValueError, TypeError):
-            raise ValidationError({"weekdays": "روزهای تکرار معتبر نیستند."})
+            raise ValidationError({"weekdays": "روزهای تکرار معتبر نیستند."}) from None
         if any(day < 0 or day > 6 for day in days):
             raise ValidationError({"weekdays": "روزهای هفته باید بین صفر و شش باشند."})
 

@@ -296,7 +296,7 @@ class HabitApiPriorityFieldTests(TestCase):
 
     def test_sync_created_task_defaults_to_medium_priority(self):
         user = User.objects.create_user("ali", password="pass12345")
-        habit = Habit.objects.create(user=user, title="آب خوردن")
+        Habit.objects.create(user=user, title="آب خوردن")
         [task] = sync_habits_for_date(user, dt.date(2026, 9, 24))
         self.assertEqual(task.priority, "medium")
 

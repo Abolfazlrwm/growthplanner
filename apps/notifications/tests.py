@@ -4,6 +4,7 @@ from unittest import mock
 from django.contrib.auth import get_user_model
 from django.core import mail
 from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -110,7 +111,7 @@ class OutboxDeliveryTests(TestCase):
 
     @override_settings(**SMTP_LIKE)
     def test_failed_sends_retry_with_backoff_then_permanently_fail(self):
-        outbox = queue_email("ali@example.com", "موضوع", "متن")
+        queue_email("ali@example.com", "موضوع", "متن")
         later = timezone.now() + dt.timedelta(hours=2)  # skip past each backoff window
         with mock.patch("apps.notifications.services.EmailMessage", side_effect=Exception("smtp down")):
             first = send_outbox(now=later)
@@ -159,6 +160,7 @@ class HabitStreakTests(TestCase):
         first = on_task_completed(task)
         second = on_task_completed(task)
         self.assertIsNone(first)  # streak 1: below the first milestone (3)
+        self.assertIsNone(second)
         self._done_task(timezone.localdate() - dt.timedelta(days=1))
         self._done_task(timezone.localdate() - dt.timedelta(days=2))
         reached = on_task_completed(task)
@@ -340,5 +342,5 @@ class CheckEmailCommandTests(TestCase):
             "apps.notifications.management.commands.check_email.get_connection",
             side_effect=Exception("connection refused"),
         ):
-            with self.assertRaises(Exception):
+            with self.assertRaises(CommandError):
                 call_command("check_email", "--to", "me@example.com")

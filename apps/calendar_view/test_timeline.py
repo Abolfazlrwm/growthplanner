@@ -64,7 +64,7 @@ class TimelineViewTests(TestCase):
         self.assertEqual(response.context["date"], self.today)
 
     def test_only_shows_own_tasks(self):
-        mine = Task.objects.create(user=self.user, title="من", date=self.today, start_time=dt.time(9, 0))
+        Task.objects.create(user=self.user, title="من", date=self.today, start_time=dt.time(9, 0))
         Task.objects.create(user=self.other, title="سارا", date=self.today, start_time=dt.time(9, 0))
         response = self.client.get(reverse("calendar_view:timeline"))
         titles = [p["task"].title for p in response.context["timed_positions"]]

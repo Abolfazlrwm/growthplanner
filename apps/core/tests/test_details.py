@@ -15,15 +15,13 @@ from apps.habits.models import Habit
 from apps.habits.services import habit_history
 from apps.journal.models import DayNote
 from apps.tasks.models import FocusSession, Task, TaskStatus
+from apps.core.views import HEATMAP_WEEKS, build_heatmap
 
 User = get_user_model()
 
 
 def make_user(name):
     return User.objects.create_user(name, password="pass12345")
-from apps.core.views import HEATMAP_WEEKS, build_heatmap
-
-
 
 class DurationFilterTests(SimpleTestCase):
     def test_formats(self):

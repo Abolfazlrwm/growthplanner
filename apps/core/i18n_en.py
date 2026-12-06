@@ -705,7 +705,6 @@ EN.update({
     'نام': 'First name',
     'نام خانوادگی': 'Last name',
     'برچسب‌ها': 'Labels',
-    'برچسب\u200cها': 'Labels',
     'ریزکارها': 'Subtasks',
     'این ایمیل قبلاً ثبت شده است.': 'This email is already registered.',
     'پروفایل ذخیره شد.': 'Profile saved.',
@@ -720,7 +719,6 @@ EN.update({'پیش‌نمایش نامعتبر یا منقضی شده است؛ �
 # Notifications center (v1.2.0).
 EN.update({
     'اعلان‌ها': 'Notifications',
-    'اعلان\u200cها': 'Notifications',
     '{d} اعلان خوانده\u200cنشده': '{} unread notifications',
     'همه\u200cچیز خوانده شده': 'All caught up',
     'علامت\u200cگذاری همه به\u200cعنوان خوانده\u200cشده': 'Mark all as read',

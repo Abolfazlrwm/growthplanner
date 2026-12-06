@@ -1,5 +1,6 @@
 """Turn active Habit templates into real Task rows for a given day (called lazily from views)."""
 import datetime as dt
+from itertools import pairwise
 from django.utils import timezone
 
 from apps.tasks.models import Task, TaskStatus
@@ -115,7 +116,7 @@ def habit_best_streak(habit):
     if not done_dates:
         return 0
     best = current = 1
-    for previous, current_date in zip(done_dates, done_dates[1:]):
+    for previous, current_date in pairwise(done_dates):
         if (current_date - previous).days == 1:
             current += 1
             best = max(best, current)
@@ -135,8 +136,6 @@ def habit_history(habit, today, weeks=HISTORY_WEEKS):
     none (no task that day), future. Moved occurrences are detached from the habit, so they
     count as neither done nor missed.
     """
-    from utils.jalali import to_jalali
-
     from utils.dates import week_start, weekday_name
 
     this_week_start = week_start(today)

@@ -22,7 +22,7 @@ class WeekdaysListField(serializers.Field):
         try:
             values = [int(x) for x in data]
         except (TypeError, ValueError):
-            raise serializers.ValidationError("هر مقدار باید عدد صحیح باشد.")
+            raise serializers.ValidationError("هر مقدار باید عدد صحیح باشد.") from None
         if any(v < 0 or v > 6 for v in values):
             raise serializers.ValidationError("هر عدد باید بین ۰ (شنبه) تا ۶ (جمعه) باشد.")
         return ",".join(str(v) for v in values)

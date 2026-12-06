@@ -1,0 +1,5 @@
+# Tooling for local checks and CI; the app itself only needs requirements.txt.
+-r requirements.txt
+ruff==0.17.6
+pip-audit==2.10.1
+coverage==7.18.0

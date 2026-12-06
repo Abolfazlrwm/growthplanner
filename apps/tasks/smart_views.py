@@ -14,7 +14,7 @@ from django.utils import timezone
 
 from apps.habits.models import Habit
 from apps.habits.services import sync_habits_for_date
-from utils.jalali import JALALI_WEEKDAYS, to_jalali
+from utils.jalali import JALALI_WEEKDAYS
 from utils.params import parse_id
 
 from .forms import SmartTaskPreviewForm

@@ -44,7 +44,7 @@ class DictionaryIntegrityTests(SimpleTestCase):
             self.assertIn(key, EN)
 
     def test_no_english_value_contains_persian_letters(self):
-        for key, value in EN.items():
+        for value in EN.values():
             self.assertFalse(re.search(r"[\u0600-\u06FF]", value), value)
 
     def test_every_palette_has_light_and_dark_css(self):
