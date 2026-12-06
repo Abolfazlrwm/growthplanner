@@ -18,7 +18,7 @@ User = get_user_model()
 
 class ApiSchemaTests(TestCase):
     def test_schema_documents_the_task_endpoints(self):
-        """Regression: TaskSerializer queried with AnonymousUser and the whole viewset was dropped."""
+        """Schema generation runs without a user; the task endpoints must still be documented."""
         out = io.StringIO()
         call_command("spectacular", "--validate", "--fail-on-warn", stdout=out, stderr=io.StringIO())
         schema = out.getvalue()
@@ -83,7 +83,7 @@ class ApiHabitOccurrenceTests(TestCase):
         self.habit = Habit.objects.create(user=self.user, title="ورزش")
 
     def test_listing_a_day_materialises_its_habit_occurrence(self):
-        """Regression: the mobile Habits tab had nothing to toggle unless the web page was visited."""
+        """API clients see today's habit tasks without opening the web planner first."""
         response = self.api.get("/api/tasks/", {"date": self.today.isoformat()})
         self.assertEqual(response.status_code, 200)
         [row] = response.json()["results"]
@@ -117,7 +117,7 @@ class ApiHabitOccurrenceTests(TestCase):
         self.assertEqual(response.status_code, 200)
 
     def test_completing_through_api_fires_streak_notification(self):
-        """The web toggle notified on streak milestones; the API silently did not."""
+        """Same streak notification as the web toggle."""
         for offset in (2, 1):
             Task.objects.create(
                 user=self.user, habit=self.habit, title="ورزش",

@@ -84,8 +84,8 @@ STORAGES = {
 }
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 REST_FRAMEWORK = {
-    # Token first: DRF builds the 401 challenge from the first class. With Session first,
-    # a missing/expired token answered 403 and API clients could not tell they must sign in.
+    # Token first: DRF takes the WWW-Authenticate challenge from the first class, which
+    # turns auth failures into 401 (sign in again) instead of 403.
     "DEFAULT_AUTHENTICATION_CLASSES": ["apps.accounts.authentication.ExpiringTokenAuthentication", "rest_framework.authentication.SessionAuthentication"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",

@@ -302,7 +302,7 @@ class HabitApiPriorityFieldTests(TestCase):
 
 
 class HabitCreateAccessTests(TestCase):
-    """Regression: the create view had no login guard and crashed (500) for visitors."""
+    """Visitors are sent to the login page."""
 
     def test_anonymous_get_redirects_to_login(self):
         response = self.client.get(reverse("habits:create"))

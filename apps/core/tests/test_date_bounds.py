@@ -1,8 +1,7 @@
 """Planner dates are bounded to the supported Jalali 1300-1599 span.
 
-Regression: an API client could store a task dated 9999-12-31 (HTTP 201), after which
-the board, search and command palette failed with HTTP 500 on every visit, because the
-date cannot be converted to the Jalali calendar.
+Dates outside that span cannot be shown in the Jalali calendar, so they are rejected on
+write and rendered as ISO dates if an older row still has one.
 """
 import datetime as dt
 
