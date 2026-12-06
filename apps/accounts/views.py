@@ -18,6 +18,7 @@ from django.conf import settings
 from django.views.decorators.http import require_POST
 
 from apps.goals.models import Goal
+from apps.notifications.models import NotificationPreference
 from apps.habits.models import Habit
 from apps.journal.models import DayNote
 from apps.tasks.models import Task
@@ -58,6 +59,7 @@ class AccountSettingsView(LoginRequiredMixin, TemplateView):
         context["import_form"] = DataImportForm()
         context["password_reset_enabled"] = settings.PASSWORD_RESET_ENABLED
         context["email_verified"] = email_verification.is_verified(self.request.user)
+        context["notification_prefs"] = NotificationPreference.get_for(self.request.user)
         return context
 
 
@@ -81,6 +83,7 @@ def update_profile(request):
         "import_form": DataImportForm(),
         "password_reset_enabled": settings.PASSWORD_RESET_ENABLED,
         "email_verified": email_verification.is_verified(request.user),
+        "notification_prefs": NotificationPreference.get_for(request.user),
     }
     return render(request, "accounts/settings.html", context, status=400)
 
