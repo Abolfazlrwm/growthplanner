@@ -15,7 +15,18 @@
       </div>
     </div>
 
-    <section class="card mt-4"><h2 class="card-title">{% if ui_lang == 'en' %}Your profile{% else %}پروفایل من{% endif %}</h2><form method="post" action="{% url 'accounts:profile' %}" class="mt-3">{% csrf_token %}{% include 'includes/form_fields.html' with form=profile_form %}<p class="text-xs muted mb-3">{% if ui_lang == 'en' %}A recovery email is optional. Email delivery requires configured SMTP; addresses are not verified yet.{% else %}ایمیل بازیابی اختیاری است. ارسال ایمیل نیاز به تنظیم SMTP دارد؛ تأیید مالکیت ایمیل هنوز فعال نیست.{% endif %}</p><button class="btn btn-primary btn-sm" type="submit">{% if ui_lang == 'en' %}Save profile{% else %}ذخیرهٔ پروفایل{% endif %}</button></form></section>
+    <section class="card mt-4"><h2 class="card-title">{% if ui_lang == 'en' %}Your profile{% else %}پروفایل من{% endif %}</h2><form method="post" action="{% url 'accounts:profile' %}" class="mt-3">{% csrf_token %}{% include 'includes/form_fields.html' with form=profile_form %}<p class="text-xs muted mb-3">{% if ui_lang == 'en' %}A recovery email is optional. Password reset links and email notifications only go to a confirmed address.{% else %}ایمیل بازیابی اختیاری است. پیوند بازیابی رمز و اعلان‌های ایمیلی فقط به نشانی تأییدشده فرستاده می‌شوند.{% endif %}</p><button class="btn btn-primary btn-sm" type="submit">{% if ui_lang == 'en' %}Save profile{% else %}ذخیرهٔ پروفایل{% endif %}</button></form>
+      {% if user.email %}
+        <div class="email-status mt-3" data-verified="{{ email_verified|yesno:'1,0' }}">
+          {% if email_verified %}
+            <span class="chip chip-primary"><svg class="i i-sm" aria-hidden="true"><use href="#i-check-circle"/></svg>{% if ui_lang == 'en' %}Email confirmed{% else %}ایمیل تأیید شده{% endif %}</span>
+          {% else %}
+            <span class="chip chip-danger"><svg class="i i-sm" aria-hidden="true"><use href="#i-alert"/></svg>{% if ui_lang == 'en' %}Email not confirmed{% else %}ایمیل تأیید نشده{% endif %}</span>
+            <form method="post" action="{% url 'accounts:resend_verification' %}">{% csrf_token %}<button class="btn btn-ghost btn-sm" type="submit">{% if ui_lang == 'en' %}Send confirmation link{% else %}ارسال پیوند تأیید{% endif %}</button></form>
+          {% endif %}
+        </div>
+      {% endif %}
+    </section>
     <section class="card mt-4" aria-labelledby="look-h">
       <div class="row" style="gap:.7rem;margin-bottom:.9rem">
         <div class="status-icon" style="margin:0;width:2.6rem;height:2.6rem"><svg class="i" aria-hidden="true"><use href="#i-palette"/></svg></div>

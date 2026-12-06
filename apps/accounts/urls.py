@@ -62,6 +62,8 @@ urlpatterns = [
     ),
     path("settings/", views.AccountSettingsView.as_view(), name="settings"),
     path("profile/", views.update_profile, name="profile"),
+    path("verify-email/<str:token>/", views.verify_email, name="verify_email"),
+    path("verify-email-resend/", views.resend_verification, name="resend_verification"),
     path("delete/", views.delete_account, name="delete"),
     path("export/", views.export_data, name="export"),
     path("import/", views.import_data, name="import"),

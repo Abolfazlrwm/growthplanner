@@ -54,6 +54,12 @@ def _copy(kind, lang, **ctx):
     return {k: v.format(**ctx) for k, v in table.get(lang, table["fa"]).items()}
 
 
+def email_verified(user):
+    from apps.accounts.email_verification import is_verified
+
+    return is_verified(user)
+
+
 def email_configured():
     """True when a real SMTP host is set, i.e. the resolved backend can actually deliver."""
     return bool(settings.EMAIL_HOST)
@@ -82,7 +88,7 @@ def notify_and_email(user, kind, copy, url="", email_body=None, dedupe_key=""):
     """
     pref = NotificationPreference.get_for(user)
     notification = notify(user, kind, copy["title"], copy["body"], url, dedupe_key)
-    if notification and pref.email_enabled and email_configured() and user.email:
+    if notification and pref.email_enabled and email_configured() and user.email and email_verified(user):
         queue_email(user.email, copy["subject"], email_body or copy["body"], notification=notification)
     return notification
 

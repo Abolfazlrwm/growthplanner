@@ -426,6 +426,7 @@ select.field { appearance: none; -webkit-appearance: none; padding-inline-end: 2
 .check.htmx-request { opacity: .6; }
 
 .task-body { min-width: 0; }
+.email-status { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .board-task-list .task { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
 .task-title { font-weight: 600; line-height: 1.6; overflow-wrap: anywhere; }
 .task-meta { display: flex; flex-wrap: wrap; gap: .35rem .5rem; margin-top: .25rem; }
