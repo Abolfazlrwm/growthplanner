@@ -3,7 +3,7 @@ from django import forms
 
 from apps.core.forms import StyledFormMixin
 from apps.goals.models import Goal
-from utils.jalali import JALALI_WEEKDAYS, to_jalali
+from utils.jalali import JALALI_WEEKDAYS, to_jalali, validate_planner_date
 
 from .models import SubTask, Tag, Task, TaskPriority
 
@@ -81,7 +81,7 @@ class SmartTaskPreviewForm(StyledFormMixin, forms.Form):
 
     title = forms.CharField(max_length=200)
     goal = forms.ModelChoiceField(queryset=Goal.objects.none(), required=False)
-    date = forms.DateField(widget=forms.DateInput(attrs={"type": "date"}))
+    date = forms.DateField(widget=forms.DateInput(attrs={"type": "date"}), validators=[validate_planner_date])
     start_time = forms.TimeField(required=False, widget=forms.TimeInput(attrs={"type": "time"}))
     end_time = forms.TimeField(required=False, widget=forms.TimeInput(attrs={"type": "time"}))
     priority = forms.ChoiceField(choices=TaskPriority.choices, initial=TaskPriority.MEDIUM)

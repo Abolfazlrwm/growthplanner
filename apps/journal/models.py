@@ -4,6 +4,8 @@ from django.db import models
 from django.db.models import Q
 from django.utils import timezone
 
+from utils.jalali import validate_planner_date
+
 
 class Mood(models.IntegerChoices):
     VERY_BAD = 1, "خیلی بد"
@@ -22,7 +24,7 @@ class DayNote(models.Model):
         related_name="day_notes",
         verbose_name="کاربر",
     )
-    date = models.DateField("تاریخ", default=timezone.localdate)
+    date = models.DateField("تاریخ", default=timezone.localdate, validators=[validate_planner_date])
     text = models.TextField("یادداشت", blank=True)
     mood = models.PositiveSmallIntegerField(
         "حال‌وهوا", choices=Mood, null=True, blank=True

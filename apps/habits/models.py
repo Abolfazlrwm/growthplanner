@@ -2,7 +2,8 @@
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
-from django.db.models import Q
+
+from utils.jalali import validate_planner_date
 
 
 class Habit(models.Model):
@@ -31,7 +32,7 @@ class Habit(models.Model):
     created_at = models.DateTimeField("زمان ایجاد", auto_now_add=True)
     priority = models.CharField("اولویت", max_length=10, choices=[("low", "کم"), ("medium", "متوسط"), ("high", "زیاد")], default="medium")
     tags = models.ManyToManyField("tasks.Tag", blank=True, related_name="habits", verbose_name="برچسب‌ها")
-    starts_on = models.DateField("شروع تکرار", null=True, blank=True)
+    starts_on = models.DateField("شروع تکرار", null=True, blank=True, validators=[validate_planner_date])
 
     class Meta:
         verbose_name = "عادت"
@@ -50,7 +51,7 @@ class Habit(models.Model):
         try:
             days = self.weekday_list
         except (ValueError, TypeError):
-            raise ValidationError({"weekdays": "روزهای تکرار معتبر نیستند."})
+            raise ValidationError({"weekdays": "روزهای تکرار معتبر نیستند."}) from None
         if any(day < 0 or day > 6 for day in days):
             raise ValidationError({"weekdays": "روزهای هفته باید بین صفر و شش باشند."})
 

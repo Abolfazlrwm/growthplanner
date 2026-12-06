@@ -1,6 +1,7 @@
 """CRUD + toggle-active views for habits (recurring task templates)."""
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse_lazy
 from django.utils import timezone
@@ -36,7 +37,7 @@ class HabitFormMixin:
         return kwargs
 
 
-class HabitCreateView(HabitFormMixin, CreateView):
+class HabitCreateView(LoginRequiredMixin, HabitFormMixin, CreateView):
     model = Habit
     form_class = HabitForm
     template_name = "habits/form.html"

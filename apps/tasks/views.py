@@ -4,7 +4,7 @@ import json
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -12,6 +12,8 @@ from django.views.decorators.http import require_POST
 from apps.habits.services import sync_habits_for_date
 from apps.journal.forms import DayNoteForm
 from apps.journal.models import DayNote
+from utils.jalali import parse_planner_date
+from utils.params import parse_id
 
 from .forms import FailTaskForm, SubTaskForm, TaskDetailForm, TaskForm
 from .ics import build_ics
@@ -19,13 +21,9 @@ from .models import OPEN_STATUSES, SubTask, Task, TaskStatus
 
 
 def _get_date(request):
+    """The requested day, falling back to today when missing, malformed or out of range."""
     raw = request.GET.get("date") or request.POST.get("date")
-    if raw:
-        try:
-            return dt.date.fromisoformat(raw)
-        except ValueError:
-            pass
-    return timezone.localdate()
+    return parse_planner_date(raw) or timezone.localdate()
 
 
 @login_required
@@ -176,9 +174,10 @@ def task_detail(request, pk):
                 messages.success(request, "ریزکار اضافه شد.")
                 return redirect("tasks:detail", pk=task.pk)
         elif action in {"toggle_subtask", "delete_subtask"}:
-            subtask = get_object_or_404(
-                SubTask, pk=request.POST.get("subtask_id"), task=task, user=request.user
-            )
+            subtask_id = parse_id(request.POST.get("subtask_id", ""))
+            if subtask_id is None:
+                raise Http404("Unknown subtask.")
+            subtask = get_object_or_404(SubTask, pk=subtask_id, task=task, user=request.user)
             if action == "toggle_subtask":
                 subtask.is_completed = not subtask.is_completed
                 subtask.save(update_fields=["is_completed"])

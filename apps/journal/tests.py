@@ -91,7 +91,9 @@ class DayNoteApiTests(TestCase):
         DayNote.objects.create(user=cls.other, date=dt.date(2026, 9, 24), text="سارا")
 
     def test_list_requires_authentication(self):
-        self.assertEqual(self.client.get("/api/notes/").status_code, 403)
+        response = self.client.get("/api/notes/")
+        self.assertEqual(response.status_code, 401)
+        self.assertEqual(response["WWW-Authenticate"], "Token")
 
     def test_list_only_returns_own_notes(self):
         self.client.force_login(self.user)

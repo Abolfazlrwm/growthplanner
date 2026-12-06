@@ -23,9 +23,26 @@ def is_english() -> bool:
     return (translation.get_language() or "fa").split("-")[0].lower() == "en"
 
 
+def _jalali(day: dt.date):
+    """The Jalali date, or None when `day` cannot be represented in that calendar.
+
+    Writes are validated to the planner's Jalali 1300-1599 span; this keeps rows stored
+    before that validation existed (e.g. 9999-12-31) rendering instead of raising.
+    """
+    try:
+        return to_jalali(day)
+    except (ValueError, OverflowError):
+        return None
+
+
+def jalali_weekday(day: dt.date) -> int:
+    """Saturday-first weekday (0=Saturday ... 6=Friday), derived without a calendar conversion."""
+    return (day.weekday() + 2) % 7
+
+
 def week_offset(day: dt.date) -> int:
     """Days since the first day of `day`'s week (Saturday in Persian, Monday in English)."""
-    return day.weekday() if is_english() else to_jalali(day).weekday()
+    return day.weekday() if is_english() else jalali_weekday(day)
 
 
 def week_start(day: dt.date) -> dt.date:
@@ -37,27 +54,32 @@ def is_weekend(day: dt.date) -> bool:
 
 
 def weekday_name(day: dt.date) -> str:
-    return EN_WEEKDAYS[day.weekday()] if is_english() else JALALI_WEEKDAYS[to_jalali(day).weekday()]
+    return EN_WEEKDAYS[day.weekday()] if is_english() else JALALI_WEEKDAYS[jalali_weekday(day)]
 
 
 def day_number(day: dt.date) -> str:
-    return str(day.day) if is_english() else to_persian_digits(to_jalali(day).day)
+    j = None if is_english() else _jalali(day)
+    return str(day.day) if j is None else to_persian_digits(j.day)
 
 
 def month_key(day: dt.date) -> int:
     """A value that changes when the (calendar-appropriate) month changes."""
-    return day.month if is_english() else to_jalali(day).month
+    j = None if is_english() else _jalali(day)
+    return day.month if j is None else j.month
 
 
 def month_label(day: dt.date) -> str:
-    return EN_MONTHS_SHORT[day.month - 1] if is_english() else JALALI_MONTHS[to_jalali(day).month - 1]
+    j = None if is_english() else _jalali(day)
+    return EN_MONTHS_SHORT[day.month - 1] if j is None else JALALI_MONTHS[j.month - 1]
 
 
 def short_date(day: dt.date) -> str:
     """'Oct 5' / '۱۳ مهر'."""
     if is_english():
         return f"{EN_MONTHS_SHORT[day.month - 1]} {day.day}"
-    j = to_jalali(day)
+    j = _jalali(day)
+    if j is None:
+        return day.isoformat()
     return f"{to_persian_digits(j.day)} {JALALI_MONTHS[j.month - 1]}"
 
 
@@ -68,11 +90,14 @@ def full_date(day: dt.date, with_weekday: bool = True) -> str:
     if is_english():
         text = f"{EN_MONTHS_SHORT[day.month - 1]} {day.day}, {day.year}"
         return f"{EN_WEEKDAYS_SHORT[day.weekday()]}, {text}" if with_weekday else text
+    if _jalali(day) is None:
+        return day.isoformat()
     return format_jalali(day, with_weekday=with_weekday)
 
 
 def year_text(day: dt.date) -> str:
-    return str(day.year) if is_english() else to_persian_digits(to_jalali(day).year)
+    j = None if is_english() else _jalali(day)
+    return str(day.year) if j is None else to_persian_digits(j.year)
 
 
 def week_range_text(start: dt.date, end: dt.date) -> str:

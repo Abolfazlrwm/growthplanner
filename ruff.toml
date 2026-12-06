@@ -1,0 +1,8 @@
+# Lint gate run in CI (`ruff check .`). Kept deliberately small: real defects
+# (pyflakes, bugbear, import/syntax errors) rather than style churn.
+target-version = "py312"
+line-length = 120
+extend-exclude = ["mobile", "staticfiles"]
+
+[lint]
+select = ["E4", "E7", "E9", "F", "B"]

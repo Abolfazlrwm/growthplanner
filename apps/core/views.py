@@ -10,8 +10,8 @@ from django.core.management import call_command
 from django.contrib.auth.decorators import login_required
 from django.db import connection
 from django.db.models import Avg, Count, Q
-from django.http import Http404, HttpResponse, JsonResponse
-from django.shortcuts import redirect, render
+from django.http import Http404, HttpResponse, HttpResponseRedirect, JsonResponse
+from django.shortcuts import render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -29,6 +29,7 @@ from apps.tasks.forms import TaskForm
 from apps.tasks.models import OPEN_STATUSES, FocusSession, Task, TaskStatus
 from utils.dates import day_number, full_date, month_key, month_label, week_offset
 from utils.jalali import to_persian_digits
+from utils.params import parse_id
 
 DEADLINE_LOOKAHEAD_DAYS = 7
 
@@ -284,10 +285,9 @@ def focus(request):
         .select_related("goal")
         .priority_ordered()
     )
-    raw = request.GET.get("task", "")
     return render(request, "core/focus.html", {
         "tasks": tasks,
-        "selected_id": int(raw) if raw.isdigit() else None,
+        "selected_id": parse_id(request.GET.get("task", "")),
         "focus": focus_summary(request.user, today),
     })
 
@@ -305,7 +305,8 @@ def focus_log(request):
     task = None
     raw = request.POST.get("task", "")
     if raw:
-        task = Task.objects.filter(pk=int(raw), user=request.user).first() if raw.isdigit() else None
+        task_id = parse_id(raw)
+        task = Task.objects.filter(pk=task_id, user=request.user).first() if task_id else None
         if task is None:
             return JsonResponse({"ok": False, "error": "unknown task"}, status=400)
     today = timezone.localdate()
@@ -413,7 +414,11 @@ def set_language(request, code):
     target = request.GET.get("next") or request.META.get("HTTP_REFERER") or "/"
     if not url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
         target = "/"
-    response = redirect(target)
+    elif not target.startswith("/") and "://" not in target:
+        # A bare word like "abc" is "safe" but is not a page; shortcuts.redirect() would
+        # also try to reverse it as a URL pattern name and raise NoReverseMatch (500).
+        target = "/"
+    response = HttpResponseRedirect(target)
     response.set_cookie(LANG_COOKIE, code, max_age=COOKIE_MAX_AGE, samesite="Lax", path="/")
     if request.user.is_authenticated:
         # Emails are written once, outside any request, so store the chosen language.

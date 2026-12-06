@@ -16,7 +16,7 @@ def _parse_date(raw):
     try:
         return dt.date.fromisoformat(raw)
     except ValueError:
-        raise Http404("تاریخ نامعتبر است.")
+        raise Http404("تاریخ نامعتبر است.") from None
 
 
 @login_required

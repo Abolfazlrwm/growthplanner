@@ -7,3 +7,6 @@ staticfiles/
 db.sqlite3
 .idea/
 .vscode/
+.coverage
+htmlcov/
+node_modules/

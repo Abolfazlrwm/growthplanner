@@ -9,6 +9,7 @@ import {
   View,
 } from "react-native";
 import { ApiError, Habit, Task, listHabits, listTasks, updateTask } from "../api";
+import { habitOccursOn, localISO, persianWeekdayIndex, repeatsOnWeekday } from "../dates";
 import { Lang, StringKey, WEEKDAY_LETTERS, otherLang, t } from "../i18n";
 import { useTheme } from "../theme";
 
@@ -16,12 +17,9 @@ type Props = {
   token: string;
   lang: Lang;
   setLang: (lang: Lang) => void;
+  /** Called on HTTP 401: the token expired or was revoked, so return to sign-in. */
+  onUnauthorized: () => void;
 };
-
-/** DRF weekdays are 0=Saturday..6=Friday; JS getDay() is 0=Sunday..6=Saturday. */
-function persianWeekdayIndex(date: Date): number {
-  return (date.getDay() + 1) % 7;
-}
 
 function shortTime(value: string | null): string {
   return value ? value.slice(0, 5) : "";
@@ -49,7 +47,7 @@ function HabitRow({ habit, task, todayIdx, lang, busy, onToggle }: RowProps) {
               style={[
                 styles.weekLetter,
                 idx === todayIdx && styles.weekToday,
-                habit.weekdays.includes(idx) ? { color: theme.primary } : { color: theme.faint },
+                repeatsOnWeekday(habit, idx) ? { color: theme.primary } : { color: theme.faint },
                 idx === todayIdx && { textDecorationLine: "underline" },
               ]}
             >
@@ -89,7 +87,7 @@ function HabitRow({ habit, task, todayIdx, lang, busy, onToggle }: RowProps) {
   );
 }
 
-export default function HabitsScreen({ token, lang, setLang }: Props) {
+export default function HabitsScreen({ token, lang, setLang, onUnauthorized }: Props) {
   const theme = useTheme();
   const rtl = lang === "fa";
   const [habits, setHabits] = useState<Habit[]>([]);
@@ -102,18 +100,23 @@ export default function HabitsScreen({ token, lang, setLang }: Props) {
     setLoading(true);
     setError(null);
     try {
-      const [allHabits, allTasks] = await Promise.all([listHabits(token), listTasks(token)]);
-      const today = new Date();
-      const shifted = new Date(today.getTime() - today.getTimezoneOffset() * 60000);
-      const todayISO = shifted.toISOString().slice(0, 10);
+      // Listing today's tasks also makes the server generate today's habit occurrences.
+      const [allHabits, todayTasks] = await Promise.all([
+        listHabits(token),
+        listTasks(token, { date: localISO() }),
+      ]);
       setHabits(allHabits.filter((habit) => habit.active));
-      setTasks(allTasks.filter((task) => task.date === todayISO));
+      setTasks(todayTasks.filter((task) => task.habit != null));
     } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        onUnauthorized();
+        return;
+      }
       setError(err instanceof ApiError && err.status === 0 ? "networkError" : "loadFailed");
     } finally {
       setLoading(false);
     }
-  }, [token]);
+  }, [token, onUnauthorized]);
 
   useEffect(() => {
     load();
@@ -129,18 +132,22 @@ export default function HabitsScreen({ token, lang, setLang }: Props) {
     setBusyIds((prev) => [...prev, task.id]);
     try {
       await updateTask(token, task.id, { status: next });
-    } catch {
+    } catch (err) {
       setTasks((prev) =>
         prev.map((item) => (item.id === task.id ? { ...item, status: task.status } : item)),
       );
+      if (err instanceof ApiError && err.status === 401) onUnauthorized();
     } finally {
       setBusyIds((prev) => prev.filter((id) => id !== task.id));
     }
   }
 
-  const todayIdx = persianWeekdayIndex(new Date());
-  const scheduled = habits.filter((habit) => habit.weekdays.includes(todayIdx));
-  const others = habits.filter((habit) => !habit.weekdays.includes(todayIdx));
+  const now = new Date();
+  const todayIdx = persianWeekdayIndex(now);
+  // An empty weekday list means "every day" on the server; daily habits used to be
+  // filed under "other habits" with no way to tick them.
+  const scheduled = habits.filter((habit) => habitOccursOn(habit, now));
+  const others = habits.filter((habit) => !habitOccursOn(habit, now));
   const taskFor = (habit: Habit): Task | undefined =>
     tasks.find((task) => task.habit === habit.id);
   const doneCount = scheduled.filter((habit) => taskFor(habit)?.status === "done").length;

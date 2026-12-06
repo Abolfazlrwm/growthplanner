@@ -40,4 +40,12 @@
 {% empty %}
 <div class="empty empty-card"><h2>{% if ui_lang == "en" %}No matching tasks{% else %}تسکی با این فیلتر نیست{% endif %}</h2><p>{% if ui_lang == "en" %}Try a different title or clear a filter.{% else %}عنوان دیگری را امتحان کن یا یکی از فیلترها را پاک کن.{% endif %}</p></div>
 {% endfor %}
+
+{% if page.has_other_pages %}
+<nav class="row between mt-4" aria-label="{% if ui_lang == 'en' %}Pagination{% else %}صفحه‌بندی{% endif %}">
+  {% if page.has_previous %}<a class="btn btn-ghost btn-sm" rel="prev" href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page.previous_page_number }}">{% if ui_lang == "en" %}← Earlier{% else %}قبلی‌تر{% endif %}</a>{% else %}<span></span>{% endif %}
+  <span class="text-sm muted" aria-current="page">{% if ui_lang == "en" %}Page {{ page.number }} of {{ page.paginator.num_pages }}{% else %}صفحه‌ی {{ page.number|fa }} از {{ page.paginator.num_pages|fa }}{% endif %}</span>
+  {% if page.has_next %}<a class="btn btn-ghost btn-sm" rel="next" href="?{% if filter_query %}{{ filter_query }}&amp;{% endif %}page={{ page.next_page_number }}">{% if ui_lang == "en" %}Later →{% else %}بعدی‌تر{% endif %}</a>{% else %}<span></span>{% endif %}
+</nav>
+{% endif %}
 {% endblock %}

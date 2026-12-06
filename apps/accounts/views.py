@@ -21,7 +21,8 @@ from apps.habits.models import Habit
 from apps.journal.models import DayNote
 from apps.tasks.models import Task
 
-from .forms import AccountDeleteForm, RegistrationForm, ProfileForm
+from .data_import import MAX_IMPORT_BYTES, DataImportError, import_account_data, parse_upload
+from .forms import AccountDeleteForm, DataImportForm, ProfileForm, RegistrationForm
 
 
 class RegisterView(CreateView):
@@ -50,6 +51,7 @@ class AccountSettingsView(LoginRequiredMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["profile_form"] = ProfileForm(instance=self.request.user)
+        context["import_form"] = DataImportForm()
         context["password_reset_enabled"] = settings.PASSWORD_RESET_ENABLED
         return context
 
@@ -107,6 +109,51 @@ def export_data(request):
     response["Content-Disposition"] = 'attachment; filename="growthplanner-data-v2.json"'
     response["Cache-Control"] = "private, no-store"
     return response
+
+
+IMPORT_LABELS = {
+    "fa": {"goals": "هدف", "milestones": "نقطهٔ عطف", "habits": "عادت", "tags": "برچسب", "tasks": "تسک",
+           "subtasks": "ریزکار", "focus_sessions": "جلسهٔ تمرکز", "notes": "یادداشت"},
+    "en": {"goals": "goals", "milestones": "milestones", "habits": "habits", "tags": "tags", "tasks": "tasks",
+           "subtasks": "subtasks", "focus_sessions": "focus sessions", "notes": "notes"},
+}
+
+
+def _import_summary(result, lang):
+    labels = IMPORT_LABELS["en" if lang == "en" else "fa"]
+    parts = [f"{count} {labels[key]}" for key, count in result.created.items() if count and key in labels]
+    joiner = ", " if lang == "en" else "، "
+    created = joiner.join(parts) or ("nothing new" if lang == "en" else "رکورد تازه‌ای نبود")
+    kept = result.skipped.get("notes", 0)
+    if lang == "en":
+        text = f"Import finished: {created}."
+        return text + (f" {kept} existing day notes were kept." if kept else "")
+    text = f"ورود انجام شد: {created}."
+    return text + (f" {kept} یادداشت روزهایی که قبلاً نوشته بودی دست‌نخورده ماند." if kept else "")
+
+
+@login_required
+@require_POST
+def import_data(request):
+    """Merge an uploaded JSON export into this account (additive, all-or-nothing)."""
+    lang = getattr(request, "ui_lang", "fa")
+    form = DataImportForm(request.POST, request.FILES)
+    if not form.is_valid():
+        messages.error(request, "Choose an export file and confirm the import." if lang == "en"
+                       else "یک فایل خروجی انتخاب کن و ورود را تأیید کن.")
+        return redirect("accounts:settings")
+    upload = form.cleaned_data["file"]
+    try:
+        if upload.size > MAX_IMPORT_BYTES:
+            raise DataImportError("حجم فایل بیش از ۵ مگابایت است.", "The file is larger than 5 MB.")
+        payload, digest = parse_upload(upload.read())
+        result = import_account_data(request.user, payload, digest)
+    except DataImportError as exc:
+        prefix = "Import failed; nothing was changed." if lang == "en" else "ورود انجام نشد و چیزی تغییر نکرد."
+        messages.error(request, f"{prefix} {exc.message(lang)}")
+        return redirect("accounts:settings")
+    messages.success(request, _import_summary(result, lang))
+    return redirect("accounts:settings")
 
 
 @login_required

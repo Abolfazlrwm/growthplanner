@@ -5,6 +5,8 @@ from django.db.models import Count, Q
 
 from apps.tasks.models import TaskStatus
 
+from utils.jalali import validate_planner_date
+
 
 class GoalStatus(models.TextChoices):
     ACTIVE = "active", "فعال"
@@ -23,7 +25,7 @@ class Goal(models.Model):
     )
     title = models.CharField("عنوان", max_length=200)
     description = models.TextField("توضیحات", blank=True)
-    deadline = models.DateField("ددلاین")
+    deadline = models.DateField("ددلاین", validators=[validate_planner_date])
     status = models.CharField(
         "وضعیت", max_length=20, choices=GoalStatus, default=GoalStatus.ACTIVE
     )
@@ -65,7 +67,7 @@ class Milestone(models.Model):
         verbose_name="هدف",
     )
     title = models.CharField("عنوان", max_length=200)
-    due_date = models.DateField("تاریخ هدف", null=True, blank=True)
+    due_date = models.DateField("تاریخ هدف", null=True, blank=True, validators=[validate_planner_date])
     is_completed = models.BooleanField("تکمیل شده", default=False)
     completed_at = models.DateTimeField("زمان تکمیل", null=True, blank=True)
     position = models.PositiveSmallIntegerField("ترتیب", default=0)

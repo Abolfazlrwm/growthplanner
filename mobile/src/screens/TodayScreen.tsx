@@ -11,7 +11,7 @@ import {
 } from "react-native";
 import { ApiError, Task, createTask, listTasks, updateTask } from "../api";
 import { Lang, StringKey, otherLang, t } from "../i18n";
-import { clearToken } from "../store";
+import { localISO } from "../dates";
 import { useTheme } from "../theme";
 
 type Props = {
@@ -19,16 +19,11 @@ type Props = {
   lang: Lang;
   setLang: (lang: Lang) => void;
   onLogout: () => void;
+  /** Called on HTTP 401: the token expired or was revoked, so return to sign-in. */
+  onUnauthorized: () => void;
 };
 
-/** Local-date ISO string (YYYY-MM-DD), avoiding the UTC day-shift. */
-function localISO(): string {
-  const now = new Date();
-  const shifted = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
-  return shifted.toISOString().slice(0, 10);
-}
-
-export default function TodayScreen({ token, lang, setLang, onLogout }: Props) {
+export default function TodayScreen({ token, lang, setLang, onLogout, onUnauthorized }: Props) {
   const theme = useTheme();
   const rtl = lang === "fa";
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -41,15 +36,19 @@ export default function TodayScreen({ token, lang, setLang, onLogout }: Props) {
     setLoading(true);
     setError(null);
     try {
-      const all = await listTasks(token);
-      const today = localISO();
-      setTasks(all.filter((task) => task.date === today));
+      // Server-side day filter: the old client-side filter over the first 100 tasks
+      // (oldest first) lost today's tasks once an account had more history than that.
+      setTasks(await listTasks(token, { date: localISO() }));
     } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        onUnauthorized();
+        return;
+      }
       setError(err instanceof ApiError && err.status === 0 ? "networkError" : "loadFailed");
     } finally {
       setLoading(false);
     }
-  }, [token]);
+  }, [token, onUnauthorized]);
 
   useEffect(() => {
     load();
@@ -65,10 +64,11 @@ export default function TodayScreen({ token, lang, setLang, onLogout }: Props) {
     setBusyIds((prev) => [...prev, task.id]);
     try {
       await updateTask(token, task.id, { status: next });
-    } catch {
+    } catch (err) {
       setTasks((prev) =>
         prev.map((item) => (item.id === task.id ? { ...item, status: task.status } : item)),
       );
+      if (err instanceof ApiError && err.status === 401) onUnauthorized();
     } finally {
       setBusyIds((prev) => prev.filter((id) => id !== task.id));
     }
@@ -82,12 +82,15 @@ export default function TodayScreen({ token, lang, setLang, onLogout }: Props) {
       setTasks((prev) => [created, ...prev]);
       setNewTitle("");
     } catch (err) {
+      if (err instanceof ApiError && err.status === 401) {
+        onUnauthorized();
+        return;
+      }
       setError(err instanceof ApiError && err.status === 0 ? "networkError" : "addFailed");
     }
   }
 
-  async function logout() {
-    await clearToken();
+  function logout() {
     onLogout();
   }
 

@@ -11,7 +11,8 @@ import {
 import LoginScreen from "./src/screens/LoginScreen";
 import TodayScreen from "./src/screens/TodayScreen";
 import HabitsScreen from "./src/screens/HabitsScreen";
-import { loadLang, loadToken } from "./src/store";
+import { revokeToken } from "./src/api";
+import { clearToken, loadLang, loadToken } from "./src/store";
 import { Lang, t } from "./src/i18n";
 import { useTheme } from "./src/theme";
 
@@ -34,7 +35,17 @@ export default function App() {
   }, []);
 
   const onLoggedIn = useCallback((next: string) => setToken(next), []);
-  const onLogout = useCallback(() => setToken(null), []);
+  // Explicit sign-out revokes the token on the server; a 401 means it is already dead
+  // (expired, revoked, password changed), so only the local copy needs clearing.
+  const onLogout = useCallback(async () => {
+    if (token) await revokeToken(token);
+    await clearToken();
+    setToken(null);
+  }, [token]);
+  const onUnauthorized = useCallback(async () => {
+    await clearToken();
+    setToken(null);
+  }, []);
 
   return (
     <SafeAreaView style={[styles.root, { backgroundColor: theme.bg }]}>
@@ -47,9 +58,15 @@ export default function App() {
         <>
           <View style={styles.screen}>
             {tab === "today" ? (
-              <TodayScreen token={token} lang={lang} setLang={setLang} onLogout={onLogout} />
+              <TodayScreen
+                token={token}
+                lang={lang}
+                setLang={setLang}
+                onLogout={onLogout}
+                onUnauthorized={onUnauthorized}
+              />
             ) : (
-              <HabitsScreen token={token} lang={lang} setLang={setLang} />
+              <HabitsScreen token={token} lang={lang} setLang={setLang} onUnauthorized={onUnauthorized} />
             )}
           </View>
           <View style={[styles.tabbar, { backgroundColor: theme.card, borderTopColor: theme.border }]}>

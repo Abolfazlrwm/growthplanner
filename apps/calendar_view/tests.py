@@ -164,7 +164,7 @@ class CalendarSubscriptionTests(TestCase):
         self.assertEqual(Task.objects.count(), before)
         self.assertIn(f"UID:habit-{habit.pk}-{today:%Y%m%d}@growth-planner", content)
 
-        persisted = Task.objects.create(
+        Task.objects.create(
             user=self.user,
             habit=habit,
             title="نسخهٔ واقعی عادت",

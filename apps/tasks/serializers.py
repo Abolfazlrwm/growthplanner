@@ -1,6 +1,9 @@
 """DRF serializers for the tasks API."""
 from rest_framework import serializers
 
+from apps.core.api import request_user, scope_related_queryset
+from apps.goals.models import Goal
+
 from .models import SubTask, Tag, Task
 
 
@@ -40,27 +43,21 @@ class TaskSerializer(serializers.ModelSerializer):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        request = self.context.get("request")
-        if request is not None:
-            # Defense in depth: validate_tag_ids still checks ownership, but the
-            # choices themselves should never include another user's tags.
-            self.fields["tag_ids"].queryset = Tag.objects.filter(user=request.user)
-
-    def validate_goal(self, goal):
-        request = self.context.get("request")
-        if goal is not None and goal.user_id != request.user.id:
-            raise serializers.ValidationError("این هدف متعلق به کاربر دیگری است.")
-        return goal
-
-    def validate_tag_ids(self, tags):
-        request = self.context.get("request")
-        if request and any(tag.user_id != request.user.id for tag in tags):
-            raise serializers.ValidationError("برچسب انتخاب‌شده متعلق به کاربر دیگری است.")
-        return tags
+        # Choices only ever include the caller's own goals and tags. This also keeps
+        # schema generation (anonymous request) from querying with AnonymousUser.
+        user = request_user(self)
+        scope_related_queryset(self.fields["goal"], Goal.objects.all(), user)
+        scope_related_queryset(self.fields["tag_ids"], Tag.objects.all(), user)
 
     def validate(self, attrs):
         """Validate the merged time range so PATCH cannot hit the DB check constraint."""
         instance = self.instance
+        if instance is not None and instance.habit_id and "date" in attrs and attrs["date"] != instance.date:
+            # Same rule as the web UI: an occurrence belongs to its scheduled day. Moving
+            # it would let the habit sync generate a duplicate for the original day.
+            raise serializers.ValidationError(
+                {"date": "رخداد عادت را نمی‌شود جابه‌جا کرد؛ زمان‌بندی عادت را عوض کنید."}
+            )
         start = attrs.get("start_time", instance.start_time if instance else None)
         end = attrs.get("end_time", instance.end_time if instance else None)
         if end is not None and start is None:

@@ -84,7 +84,9 @@ STORAGES = {
 }
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.SessionAuthentication", "rest_framework.authentication.TokenAuthentication"],
+    # Token first: DRF builds the 401 challenge from the first class. With Session first,
+    # a missing/expired token answered 403 and API clients could not tell they must sign in.
+    "DEFAULT_AUTHENTICATION_CLASSES": ["apps.accounts.authentication.ExpiringTokenAuthentication", "rest_framework.authentication.SessionAuthentication"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
@@ -97,6 +99,9 @@ SPECTACULAR_SETTINGS = {
     "VERSION": "2.0.0", "SERVE_PERMISSIONS": ["rest_framework.permissions.IsAuthenticated"],
 }
 DATA_UPLOAD_MAX_MEMORY_SIZE = 1024 * 1024
+# Lifetime of API (mobile) tokens in days; 0 disables expiry. Expired tokens are
+# replaced on the next POST /api/token/.
+API_TOKEN_TTL_DAYS = env.int("API_TOKEN_TTL_DAYS", default=90)
 AUTH_RATE_LIMIT = 30
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "core:home"

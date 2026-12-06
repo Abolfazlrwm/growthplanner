@@ -78,7 +78,7 @@ def _conversation_for_user(user, raw_token: object) -> AssistantConversation | N
     try:
         token = uuid.UUID(raw_token)
     except (ValueError, AttributeError):
-        raise Http404
+        raise Http404 from None
     try:
         return AssistantConversation.objects.get(token=token, user=user)
     except AssistantConversation.DoesNotExist:

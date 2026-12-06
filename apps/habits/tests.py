@@ -222,7 +222,9 @@ class HabitApiTests(TestCase):
         Habit.objects.create(user=cls.other, title="مال دیگری")
 
     def test_list_requires_authentication(self):
-        self.assertEqual(self.client.get("/api/habits/").status_code, 403)
+        response = self.client.get("/api/habits/")
+        self.assertEqual(response.status_code, 401)
+        self.assertEqual(response["WWW-Authenticate"], "Token")
 
     def test_list_only_returns_own_habits(self):
         self.client.force_login(self.user)
@@ -294,6 +296,21 @@ class HabitApiPriorityFieldTests(TestCase):
 
     def test_sync_created_task_defaults_to_medium_priority(self):
         user = User.objects.create_user("ali", password="pass12345")
-        habit = Habit.objects.create(user=user, title="آب خوردن")
+        Habit.objects.create(user=user, title="آب خوردن")
         [task] = sync_habits_for_date(user, dt.date(2026, 9, 24))
         self.assertEqual(task.priority, "medium")
+
+
+class HabitCreateAccessTests(TestCase):
+    """Regression: the create view had no login guard and crashed (500) for visitors."""
+
+    def test_anonymous_get_redirects_to_login(self):
+        response = self.client.get(reverse("habits:create"))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse("accounts:login"), response["Location"])
+
+    def test_anonymous_post_redirects_and_creates_nothing(self):
+        response = self.client.post(reverse("habits:create"), {"title": "ورزش", "priority": "medium"})
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse("accounts:login"), response["Location"])
+        self.assertFalse(Habit.objects.exists())

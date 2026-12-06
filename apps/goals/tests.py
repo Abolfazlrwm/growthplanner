@@ -99,7 +99,9 @@ class GoalApiTests(TestCase):
         Goal.objects.create(user=cls.other, title="هدف سارا", deadline=dt.date(2026, 12, 1))
 
     def test_list_requires_authentication(self):
-        self.assertEqual(self.client.get("/api/goals/").status_code, 403)
+        response = self.client.get("/api/goals/")
+        self.assertEqual(response.status_code, 401)
+        self.assertEqual(response["WWW-Authenticate"], "Token")
 
     def test_list_only_returns_own_goals(self):
         self.client.force_login(self.user)

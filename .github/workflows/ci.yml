@@ -23,11 +23,19 @@ jobs:
           python-version: "3.12"
           cache: "pip"
       - name: Install pinned dependencies
-        run: pip install -r requirements.txt
+        run: pip install -r requirements-dev.txt
+      - name: Lint
+        run: ruff check .
+      - name: Audit Python dependencies
+        run: pip-audit -r requirements.txt
       - name: Django checks and migration drift
         run: python manage.py check && python manage.py makemigrations --check --dry-run
-      - name: Full isolated test suite
-        run: python manage.py test --noinput
+      - name: OpenAPI schema is valid and complete
+        run: python manage.py spectacular --validate --fail-on-warn --file /tmp/openapi.yml
+      - name: Full isolated test suite with coverage
+        run: |
+          coverage run --source=apps,utils,config manage.py test --noinput
+          coverage report --skip-covered --sort=cover | tail -n 25
       - name: Production static compilation without runtime secrets
         run: python manage.py collectstatic --noinput
         env:
