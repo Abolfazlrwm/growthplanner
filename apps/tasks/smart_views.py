@@ -14,6 +14,7 @@ from django.utils import timezone
 from apps.habits.models import Habit
 from apps.habits.services import sync_habits_for_date
 from utils.jalali import JALALI_WEEKDAYS, to_jalali
+from utils.params import parse_id
 
 from .forms import SmartTaskPreviewForm
 from .models import Tag, Task, TaskPriority, TaskStatus
@@ -127,8 +128,9 @@ def board(request):
         tasks = tasks.filter(status=status)
     if priority in TaskPriority.values:
         tasks = tasks.filter(priority=priority)
-    if raw_tag.isdigit():
-        tasks = tasks.filter(tags__id=int(raw_tag))
+    tag_id = parse_id(raw_tag)
+    if tag_id:
+        tasks = tasks.filter(tags__id=tag_id)
     tasks = list(tasks.order_by("date", "start_time", "id"))
 
     grouped = []
