@@ -72,11 +72,20 @@ async function request<T>(path: string, init: RequestInit & { token?: string } =
 }
 
 export async function login(username: string, password: string): Promise<string> {
-  const data = await request<{ token: string }>("/api/token/", {
+  const data = await request<{ token: string; expires_at: string | null }>("/api/token/", {
     method: "POST",
     body: JSON.stringify({ username, password }),
   });
   return data.token;
+}
+
+/** Invalidates the token on the server (sign out). Best effort: offline still signs out locally. */
+export async function revokeToken(token: string): Promise<void> {
+  try {
+    await request<void>("/api/token/revoke/", { method: "POST", token });
+  } catch {
+    // An already-invalid token or no network: the local copy is cleared regardless.
+  }
 }
 
 /** Walks the paginated list endpoint up to `max` items. */
@@ -92,8 +101,20 @@ async function listAll<T>(basePath: string, token: string, max = 100): Promise<T
   return out;
 }
 
-export const listTasks = (token: string, max = 100): Promise<Task[]> =>
-  listAll<Task>("/api/tasks/", token, max);
+export type TaskFilters = {
+  /** Exactly this day (YYYY-MM-DD). The server also generates that day's habit tasks. */
+  date?: string;
+  status?: string;
+};
+
+/** Lists tasks filtered server-side; always pass a date for day screens. */
+export function listTasks(token: string, filters: TaskFilters = {}, max = 100): Promise<Task[]> {
+  const query = Object.entries(filters)
+    .filter(([, value]) => value)
+    .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`)
+    .join("&");
+  return listAll<Task>(query ? `/api/tasks/?${query}` : "/api/tasks/", token, max);
+}
 
 export const listHabits = (token: string, max = 100): Promise<Habit[]> =>
   listAll<Habit>("/api/habits/", token, max);
