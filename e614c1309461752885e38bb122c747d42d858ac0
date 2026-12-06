@@ -1,0 +1,21 @@
+feat(accounts): restore a JSON export into the signed-in account
+
+The export (schema 2.0) had no way back: no backup restore and no move
+between servers. Settings > My data now accepts that file.
+
+- Additive and all-or-nothing: rows are created for the current user
+  with ids remapped inside one transaction; nothing existing is changed
+  or deleted. Tags merge by normalised name, and a day that already has
+  a journal note keeps it.
+- Ids in the file only resolve to rows created from the same file, so
+  an export cannot attach data to another account.
+- Every row goes through model validation (lengths, choices, Jalali
+  date bounds, weekday lists, time ranges); one bad row rolls back the
+  whole import with a bilingual reason.
+- The SHA-256 of each applied file is stored (new DataImport model, an
+  additive migration) so the same export cannot be imported twice.
+- 5 MB file cap and per-section row limits bound the transaction.
+  Assistant transcripts are intentionally not restored.
+
+Tests cover a full export->import round trip of every relation,
+idempotency, additivity, rollback, malformed input and English output.
