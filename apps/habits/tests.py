@@ -297,3 +297,18 @@ class HabitApiPriorityFieldTests(TestCase):
         habit = Habit.objects.create(user=user, title="آب خوردن")
         [task] = sync_habits_for_date(user, dt.date(2026, 9, 24))
         self.assertEqual(task.priority, "medium")
+
+
+class HabitCreateAccessTests(TestCase):
+    """Regression: the create view had no login guard and crashed (500) for visitors."""
+
+    def test_anonymous_get_redirects_to_login(self):
+        response = self.client.get(reverse("habits:create"))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse("accounts:login"), response["Location"])
+
+    def test_anonymous_post_redirects_and_creates_nothing(self):
+        response = self.client.post(reverse("habits:create"), {"title": "ورزش", "priority": "medium"})
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse("accounts:login"), response["Location"])
+        self.assertFalse(Habit.objects.exists())
