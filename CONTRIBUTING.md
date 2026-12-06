@@ -21,14 +21,20 @@ rules that keep it healthy. Please read this before opening a pull request.
 GrowthPlanner is a Django project:
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements-dev.txt     # app requirements + ruff, pip-audit, coverage
 python manage.py migrate
 python manage.py test --noinput
+ruff check .
 ```
 
-CI additionally runs `manage.py check`, a migration drift check
-(`makemigrations --check --dry-run`) and a Docker build — run at least the
-Django checks locally before pushing.
+CI additionally runs `pip-audit -r requirements.txt`, `manage.py check`, a
+migration drift check (`makemigrations --check --dry-run`), OpenAPI validation
+(`spectacular --validate --fail-on-warn`), the suite under coverage, a production
+`collectstatic` and a Docker build. The `mobile/` job typechecks, audits and
+exports the Expo app. Run at least the tests, ruff and the Django checks locally
+before pushing.
+
+Every bug fix should come with a regression test that fails without the fix.
 
 ## Ground rules
 
