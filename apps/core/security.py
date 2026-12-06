@@ -1,10 +1,11 @@
 """Small application boundary: auth rate limiting and security response headers."""
-import hashlib
 import secrets
 
 from django.conf import settings
-from django.core.cache import cache
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
+
+from . import ratelimit
+from .ui import LANG_COOKIE, clean_lang
 
 # The admin and the browsable API/Swagger UI ship their own inline scripts and CDN assets.
 CSP_EXEMPT_PREFIXES = ("/admin/", "/api/")
@@ -30,28 +31,40 @@ def content_security_policy(nonce: str) -> str:
     return "; ".join(directives)
 
 
+TOO_MANY = {
+    "fa": "تلاش‌های زیادی برای ورود ثبت شد. چند دقیقه بعد دوباره امتحان کن.",
+    "en": "Too many sign-in attempts. Please try again in a few minutes.",
+}
+
+
+def too_many_attempts(request):
+    message = TOO_MANY[clean_lang(request.COOKIES.get(LANG_COOKIE))]
+    if request.path.startswith("/api/"):
+        response = JsonResponse({"detail": message}, status=429)
+    else:
+        response = HttpResponse(message, status=429, content_type="text/plain; charset=utf-8")
+    response["Retry-After"] = str(ratelimit.IP_WINDOW_SECONDS)
+    return response
+
+
 class ApplicationSecurityMiddleware:
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __call__(self, request):
         request.csp_nonce = secrets.token_urlsafe(16)
-        guarded = request.path in ("/accounts/login/", "/accounts/register/", "/accounts/password-reset/", "/api/token/")
-        if guarded and request.method == "POST":
-            # Never trust client supplied X-Forwarded-For; proxy address forms a conservative bucket.
-            raw = request.META.get("REMOTE_ADDR", "unknown")
-            key = "auth:" + hashlib.sha256(raw.encode()).hexdigest()
-            cache.add(key, 0, 300)
-            try:
-                count = cache.incr(key)
-            except ValueError:
-                cache.set(key, 1, 300)
-                count = 1
-            if count > settings.AUTH_RATE_LIMIT:
-                response = HttpResponse("درخواست‌های زیادی ارسال شده است. پنج دقیقه بعد دوباره تلاش کنید.", status=429)
-                response["Retry-After"] = "300"
-                return response
-        response = self.get_response(request)
+        username = ""
+        if request.method == "POST" and request.path in ratelimit.GUARDED_PATHS:
+            if request.path in ratelimit.CREDENTIAL_ENDPOINTS:
+                username = ratelimit.submitted_username(request)
+            if ratelimit.address_exhausted(request) or ratelimit.account_locked(username):
+                response = too_many_attempts(request)
+            else:
+                response = self.get_response(request)
+                if username and response.status_code == ratelimit.CREDENTIAL_ENDPOINTS[request.path]:
+                    ratelimit.record_failure(username)
+        else:
+            response = self.get_response(request)
         if request.user.is_authenticated or request.path.startswith(("/api/", "/calendar/feed/", "/accounts/")):
             response["Cache-Control"] = "private, no-store"
         response["X-Content-Type-Options"] = "nosniff"

@@ -102,7 +102,18 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = 1024 * 1024
 # Lifetime of API (mobile) tokens in days; 0 disables expiry. Expired tokens are
 # replaced on the next POST /api/token/.
 API_TOKEN_TTL_DAYS = env.int("API_TOKEN_TTL_DAYS", default=90)
-AUTH_RATE_LIMIT = 30
+# Sign-in throttling (apps.core.ratelimit). Counters live in a shared cache so every worker
+# and serverless instance sees the same numbers; the default is a database table created
+# by `migrate`. Set TRUSTED_CLIENT_IP_HEADER only behind a proxy that overwrites it
+# (Vercel: HTTP_X_REAL_IP); otherwise clients could pick their own bucket.
+AUTH_RATE_LIMIT = env.int("AUTH_RATE_LIMIT", default=30)
+AUTH_ACCOUNT_FAILURE_LIMIT = env.int("AUTH_ACCOUNT_FAILURE_LIMIT", default=10)
+TRUSTED_CLIENT_IP_HEADER = env("TRUSTED_CLIENT_IP_HEADER", default="")
+RATE_LIMIT_CACHE_TABLE = "growthplanner_ratelimit"
+CACHES = {
+    "default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"},
+    "ratelimit": env.cache("RATE_LIMIT_CACHE_URL", default=f"dbcache://{RATE_LIMIT_CACHE_TABLE}"),
+}
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "core:home"
 LOGOUT_REDIRECT_URL = "accounts:login"
