@@ -1,12 +1,15 @@
 // Small service worker: makes the app installable and shows a friendly offline page
 // instead of the browser's error. No background sync or push.
-const CACHE_NAME = "growth-planner-v3";
+const CACHE_NAME = "growth-planner-v4";
 const OFFLINE_URL = "/offline/";
 const PRECACHE = [
   OFFLINE_URL,
   "/static/manifest.json",
+  "/static/css/fonts.css",
   "/static/css/app.css",
   "/static/css/workspace.css",
+  "/static/fonts/Vazirmatn-Variable.woff2",
+  "/static/vendor/htmx-2.0.4.min.js",
   "/static/js/app.js",
   "/static/icons/icon-192.png",
   "/static/icons/icon-512.png",

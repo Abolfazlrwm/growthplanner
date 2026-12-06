@@ -15,6 +15,7 @@ def ui(request):
         "ui_palette": palette,
         "ui_palettes": PALETTES,
         "public_origin": settings.PUBLIC_ORIGIN,
+        "csp_nonce": getattr(request, "csp_nonce", ""),
     }
     if lang == "en":
         # Safe inside a <script>: "<" is escaped so the JSON can never close the tag.

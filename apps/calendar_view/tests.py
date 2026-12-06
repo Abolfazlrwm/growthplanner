@@ -1,5 +1,6 @@
 import datetime as dt
 
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.test import Client, TestCase
 from django.urls import reverse
@@ -151,7 +152,9 @@ class CalendarSubscriptionTests(TestCase):
         response = self.client.get(reverse("calendar_view:subscription"))
         body = response.content.decode("utf-8")
         self.assertEqual(response.status_code, 200)
-        self.assertIn("window.location.origin + path", body)
+        self.assertIn("js/subscription.js", body)
+        script = (settings.BASE_DIR / "static" / "js" / "subscription.js").read_text(encoding="utf-8")
+        self.assertIn("window.location.origin + path", script)
         self.assertIn(self.feed_url(), body)
         self.assertNotIn("http://testserver", body)
         self.assertIn("no-store", response["Cache-Control"])

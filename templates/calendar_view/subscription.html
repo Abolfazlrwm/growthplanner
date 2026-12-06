@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}{% if ui_lang == "en" %}Calendar subscription{% else %}اشتراک تقویم{% endif %}{% endblock %}
 
@@ -32,7 +33,7 @@
         <div class="row mt-3" style="gap:.5rem;flex-wrap:wrap">
           <a id="webcal-calendar-feed" class="btn btn-primary btn-sm" href="#">{% if ui_lang == "en" %}Open in calendar app{% else %}باز کردن در برنامهٔ تقویم{% endif %}</a>
         </div>
-        <p id="copy-calendar-status" class="text-xs faint mt-2" role="status" aria-live="polite"></p>
+        <p id="copy-calendar-status" data-copied="{% if ui_lang == 'en' %}Copied.{% else %}کپی شد.{% endif %}" class="text-xs faint mt-2" role="status" aria-live="polite"></p>
         <p id="link-warning" class="text-sm mt-3" style="color:var(--danger)">
           {% if ui_lang == "en" %}<strong>Keep this link private.</strong> Anyone who has it can read your task titles.{% else %}<strong>این پیوند را خصوصی نگه دارید.</strong> هرکس آن را داشته باشد می‌تواند عنوان تسک‌های شما را بخواند.{% endif %}
         </p>
@@ -75,31 +76,6 @@
 
 {% block scripts %}
   {% if subscription.is_active %}
-  <script>
-    (function () {
-      var input = document.getElementById("calendar-feed-url");
-      var path = input.dataset.feedPath;
-      var copy = document.getElementById("copy-calendar-feed");
-      var open = document.getElementById("webcal-calendar-feed");
-      var status = document.getElementById("copy-calendar-status");
-      // Deliberately use the browser's visible origin, never an internal reverse-proxy host.
-      var url = window.location.origin + path;
-      var webcal = "webcal://" + window.location.host + path;
-      input.value = url;
-      open.href = webcal;
-      copy.addEventListener("click", function () {
-        function done() {
-          status.textContent = {% if ui_lang == "en" %}"Copied."{% else %}"کپی شد."{% endif %};
-        }
-        if (navigator.clipboard && window.isSecureContext) {
-          navigator.clipboard.writeText(url).then(done).catch(function () {
-            input.focus(); input.select(); document.execCommand("copy"); done();
-          });
-        } else {
-          input.focus(); input.select(); document.execCommand("copy"); done();
-        }
-      });
-    }());
-  </script>
+  <script src="{% static 'js/subscription.js' %}" defer></script>
   {% endif %}
 {% endblock %}

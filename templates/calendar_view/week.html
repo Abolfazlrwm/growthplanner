@@ -37,7 +37,7 @@
         </ul>
 
         <form class="wadd" hx-post="{% url 'tasks:create' %}" hx-target="#wl-{{ forloop.counter }}" hx-swap="beforeend"
-              hx-on::after-request="if(event.detail.successful){this.reset();}">
+              data-reset-on-success>
           {% csrf_token %}
           <input type="hidden" name="date" value="{{ day.date|date:'Y-m-d' }}">
           <input type="hidden" name="priority" value="medium">

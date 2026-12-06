@@ -21,7 +21,7 @@
   {% block head_extra %}{% endblock %}
 
   <!-- Apply the saved/OS theme before first paint so there is no light→dark flash. -->
-  <script>
+  <script nonce="{{ csp_nonce }}">
     (function () {
       var stored = null;
       try { stored = localStorage.getItem("theme"); } catch (e) {}
@@ -31,12 +31,13 @@
     })();
   </script>
 
-  {% if ui_js_i18n %}<script>window.I18N = {{ ui_js_i18n|safe }};</script>{% endif %}
-  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+  {% if ui_js_i18n %}<script nonce="{{ csp_nonce }}">window.I18N = {{ ui_js_i18n|safe }};</script>{% endif %}
+  <link rel="preload" href="{% static 'fonts/Vazirmatn-Variable.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'css/fonts.css' %}">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   <link rel="stylesheet" href="{% static 'css/workspace.css' %}">
-  <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.4/dist/htmx.min.js" defer></script>
+  <meta name="htmx-config" content='{"allowEval": false, "includeIndicatorStyles": false}'>
+  <script src="{% static 'vendor/htmx-2.0.4.min.js' %}" defer></script>
 </head>
 <body class="{% block body_class %}{% if user.is_authenticated %}has-tabbar has-workspace{% endif %}{% endblock %}"
       data-sw="{% url 'core:service_worker' %}"
