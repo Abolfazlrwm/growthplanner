@@ -160,6 +160,16 @@ def review(request):
     return render(request, "core/_review.html", {"tasks": tasks})
 
 
+def server_error(request):
+    """500 page with the request id, so a report can be matched to the log line."""
+    from django.template import loader
+
+    from .request_id import current_request_id
+
+    html = loader.get_template("500.html").render({"request_id": getattr(request, "request_id", current_request_id())})
+    return HttpResponse(html, status=500)
+
+
 def privacy(request):
     from .privacy import localized
 

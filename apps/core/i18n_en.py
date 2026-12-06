@@ -756,3 +756,6 @@ EN.update({
     'همراه رشد': 'GROWTH COMPANION',
     'GrowthPlanner — برنامه‌ریز روزانهٔ فارسی': 'GrowthPlanner — a Persian-first daily planner',
 })
+EN.update({
+    'کد پیگیری:': 'Reference:',
+})

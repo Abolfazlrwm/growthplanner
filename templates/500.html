@@ -14,6 +14,8 @@
     .code{font-size:5rem;font-weight:800;line-height:1;color:var(--primary)}
     h1{font-size:1.4rem;margin:.6rem 0 .25rem}
     p{margin:0 0 1.4rem;color:var(--ink2)}
+    .ref{font-size:.85rem;margin-top:-.8rem}
+    code{font-family:ui-monospace,Consolas,monospace;user-select:all}
     a{display:inline-block;padding:.7rem 1.5rem;border-radius:11px;background:var(--primary);color:var(--pink);font-weight:700;text-decoration:none}
     a:focus-visible{outline:3px solid var(--primary);outline-offset:3px}
   </style>
@@ -23,6 +25,7 @@
     <div class="code" aria-hidden="true">۵۰۰</div>
     <h1>یه مشکلی پیش اومد</h1>
     <p>سرور با خطا مواجه شد. چند لحظه بعد دوباره امتحان کن.</p>
+    {% if request_id %}<p class="ref">کد پیگیری: <code dir="ltr">{{ request_id }}</code></p>{% endif %}
     <a href="/">برگشت به صفحه‌ی اصلی</a>
   </main>
 </body>
