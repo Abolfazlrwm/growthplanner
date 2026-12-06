@@ -33,7 +33,16 @@
     <section class="card settings-section mt-4">
       <div class="status-icon"><svg class="i" aria-hidden="true"><use href="#i-download"/></svg></div>
       <div class="body"><h2 class="card-title">داده‌های من</h2><p class="text-sm muted">خروجی کامل اهداف، تسک‌ها، عادت‌ها و یادداشت‌هایت را به‌صورت یک فایل JSON دانلود کن.</p>
-        <a href="{% url 'accounts:export' %}" class="btn btn-ghost btn-sm mt-3">دانلود خروجی داده‌ها</a></div>
+        <a href="{% url 'accounts:export' %}" class="btn btn-ghost btn-sm mt-3">دانلود خروجی داده‌ها</a>
+        <form method="post" action="{% url 'accounts:import' %}" enctype="multipart/form-data" class="mt-4" aria-labelledby="import-h">
+          {% csrf_token %}
+          <h3 id="import-h" class="text-sm" style="font-weight:700">ورود از فایل خروجی</h3>
+          <p class="text-xs muted mb-3">فایل JSON خروجی همین برنامه (نسخهٔ ۲، حداکثر ۵ مگابایت) را برای بازیابی یا انتقال حساب وارد کن. رکوردها به حساب فعلی اضافه می‌شوند و چیزی پاک یا جایگزین نمی‌شود؛ یادداشت روزهایی که از قبل داری حفظ می‌شود و هر فایل فقط یک‌بار وارد می‌شود. تاریخچهٔ دستیار وارد نمی‌شود.</p>
+          <label class="field-label" for="id_file">فایل خروجی JSON</label>
+          <input id="id_file" class="field" type="file" name="file" accept="application/json,.json" required>
+          <label class="row mt-2 text-sm" style="gap:.5rem;align-items:flex-start"><input type="checkbox" name="confirm" required> <span>می‌دانم که ورود، رکوردهای فایل را به حساب فعلی اضافه می‌کند و چیزی را جایگزین نمی‌کند.</span></label>
+          <button class="btn btn-primary btn-sm mt-3" type="submit">ورود داده‌ها</button>
+        </form></div>
     </section>
 
     <section class="card settings-section mt-4">

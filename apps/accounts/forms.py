@@ -55,3 +55,13 @@ class AccountDeleteForm(StyledFormMixin, forms.Form):
         if self.user is None or not self.user.check_password(password):
             raise forms.ValidationError("رمز عبور درست نیست.")
         return password
+
+
+class DataImportForm(forms.Form):
+    """Upload a GrowthPlanner JSON export to merge into this account."""
+
+    file = forms.FileField(label="فایل خروجی JSON", widget=forms.ClearableFileInput(attrs={"accept": "application/json,.json"}))
+    confirm = forms.BooleanField(
+        label="می‌دانم که ورود، رکوردهای فایل را به حساب فعلی اضافه می‌کند و چیزی را جایگزین نمی‌کند.",
+        required=True,
+    )

@@ -64,4 +64,5 @@ urlpatterns = [
     path("profile/", views.update_profile, name="profile"),
     path("delete/", views.delete_account, name="delete"),
     path("export/", views.export_data, name="export"),
+    path("import/", views.import_data, name="import"),
 ]

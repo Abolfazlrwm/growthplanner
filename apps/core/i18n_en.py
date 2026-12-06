@@ -739,3 +739,14 @@ EN.update({
     '{d} ماه': '{} months',
     '{d} سال': '{} years',
 })
+
+# Account data import (v1.7.0).
+EN.update({
+    'ورود از فایل خروجی': 'Import from an export file',
+    'فایل JSON خروجی همین برنامه (نسخهٔ ۲، حداکثر ۵ مگابایت) را برای بازیابی یا انتقال حساب وارد کن. رکوردها به حساب فعلی اضافه می‌شوند و چیزی پاک یا جایگزین نمی‌شود؛ یادداشت روزهایی که از قبل داری حفظ می‌شود و هر فایل فقط یک‌بار وارد می‌شود. تاریخچهٔ دستیار وارد نمی‌شود.':
+        'Restore or move an account from this app\'s JSON export (version 2, up to 5 MB). Records are added to the current account and nothing is deleted or replaced; days that already have a note keep it, and each file can be imported only once. Assistant history is not imported.',
+    'فایل خروجی JSON': 'JSON export file',
+    'می‌دانم که ورود، رکوردهای فایل را به حساب فعلی اضافه می‌کند و چیزی را جایگزین نمی‌کند.':
+        'I understand the import adds the file\'s records to this account and replaces nothing.',
+    'ورود داده‌ها': 'Import data',
+})
