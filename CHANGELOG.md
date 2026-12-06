@@ -5,9 +5,43 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.7.0] — 2026-12-06
+
+### Security
+
+- API tokens now expire after `API_TOKEN_TTL_DAYS` (default 90; `0` disables), are deleted whenever the account password changes (change/reset views, admin, `changepassword`), and can be revoked with `POST /api/token/revoke/`. `POST /api/token/` returns `{token, expires_at}` and replaces an expired token. Previously a leaked token stayed valid forever and survived password resets.
+- The task and habit serializers only offer the caller's own goals and tags. A foreign id used to answer "belongs to another user" while a missing id answered "does not exist", which let a client probe other accounts' ids.
+- `HabitCreateView` was the only owner-scoped view without a login guard; visitors got a 500 instead of the login page.
+
 ### Added
 
+- **JSON import/restore** in Settings → My data: the schema-2 export can be loaded back into any account. It is additive and all-or-nothing (ids remapped, nothing overwritten, tags merged by name, existing day notes kept), validates every row with the model rules, records each file's SHA-256 so it cannot be applied twice, and caps files at 5 MB.
+- `GET /api/tasks/` filters: `date`, `date_from`/`date_to`, `status` (comma list), `goal`, `habit`, `q`. Listing a day or a window of up to 62 days materialises that period's habit occurrences, like the web planner does.
+- `docs/API.md`, an English reference for authentication, resources, filters and habit rules.
+- CI: ruff lint gate, `pip-audit`, `spectacular --validate --fail-on-warn` and the suite under coverage; `requirements-dev.txt` pins the tooling.
+
+### Fixed
+
+- Planner dates are bounded to the supported Jalali 1300–1599 span on every model, form and serializer. A task saved through the API as `9999-12-31` (accepted with 201) made the board, search and command palette fail with 500 on every visit; extreme URL dates crashed the day list, week and timeline. Legacy rows outside the span now render as ISO dates.
+- Malformed identifiers no longer crash views: `?task=²` on the focus timer and its log endpoint, `?tag=²` on the board (Python's `isdigit()` accepts digits `int()` rejects), a non-numeric `subtask_id` on the task page, and `/lang/<code>/?next=<word>` (redirect tried to reverse it as a URL name).
+- `/api/docs/` silently omitted the whole Tasks API: the serializer queried with `AnonymousUser` during schema generation.
+- API calls with a missing or bad token answered 403 (session auth was listed first), so the mobile app showed a load error instead of returning to sign-in. They now answer 401 with `WWW-Authenticate: Token`.
+- Habit occurrences can no longer be moved to another date through the API (the web UI already refused), which let the sync create duplicates; completing a task through the API fires the same streak notifications as the web toggle.
+- Mobile: Today and Habits filtered the first 100 tasks (oldest first) on the device, so today's tasks vanished for accounts with longer history; they now request `?date=<today>`. Daily habits (empty weekday list) were filed under "other habits" with no toggle, and a future `starts_on` was ignored. Any 401 returns to sign-in, and signing out revokes the token on the server.
+
+### Performance
+
+- The task board is paginated (150 per page) and opens on the page containing today. With 6,000 tasks a board view went from 3.9 s and 2.6 MB of HTML to 0.12 s and 94 KB (local SQLite measurement).
+
+### Changed
+
 - CI now typechecks the Expo app, audits its npm dependency tree and exports an Android bundle; Dependabot checks the `mobile/` npm dependencies weekly.
+- The mobile app version is aligned to 1.7.0.
+
+### Upgrade notes
+
+- Run `python manage.py migrate`: one additive table (`accounts_dataimport`) plus state-only validator migrations that emit no SQL.
+- API clients should treat `401` as "sign in again" (previously some auth failures were `403`).
 
 ## [1.6.0] — 2026-12-04
 
