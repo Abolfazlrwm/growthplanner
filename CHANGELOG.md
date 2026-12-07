@@ -5,6 +5,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.8.1] — 2026-12-07
+
+### Security
+
+- Django 5.2.20 and cryptography 51.0.1 (patch releases on the same lines).
+
+### Fixed
+
+- Mobile: `expo-asset` and `expo-status-bar` had been moved to Expo SDK 53 releases (11.1.7 / 2.2.3) while the app is on SDK 52; they are back on `~11.0.5` / `~2.0.1` (`npx expo install --check` is clean).
+
+### Changed
+
+- CI runs `npx expo install --check`, so an Expo module outside the installed SDK fails the build.
+- Dependabot only takes patch updates for Expo modules and async-storage; minors track the SDK.
+- `actions/checkout` v7 and `github/codeql-action` v4.
+
 ## [1.8.0] — 2026-12-07
 
 ### Security
