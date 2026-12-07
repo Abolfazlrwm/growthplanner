@@ -27,7 +27,10 @@ Send the token on every request as `Authorization: Token <token>`.
 - **Errors.** A missing, malformed, expired or revoked token answers `401` with
   `WWW-Authenticate: Token`. Clients should treat `401` as "sign in again".
 - Browser sessions are also accepted (with CSRF) for same-site use.
-- `POST /api/token/` shares the sign-in rate limit with the web login form.
+- `POST /api/token/` shares the sign-in limits with the web login form: `AUTH_RATE_LIMIT` requests per
+  address per 5 minutes, and `AUTH_ACCOUNT_FAILURE_LIMIT` failed attempts per account per 15 minutes
+  (from any address). Over the limit the answer is `429` with `Retry-After` and a JSON `detail`.
+- Every response carries `X-Request-ID`; quote it when reporting a problem.
 
 ## Resources
 
