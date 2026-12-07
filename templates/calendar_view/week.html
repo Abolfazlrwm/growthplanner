@@ -8,7 +8,7 @@
   <div class="page-head">
     <div>
       <h1><svg class="i i-lg" aria-hidden="true" style="color:var(--primary)"><use href="#i-week"/></svg>برنامه‌ی هفتگی</h1>
-      <p class="page-sub">{{ week_range }} · <span data-week-summary>{{ week_done|fa }} از {{ week_total|fa }} تسک انجام شده</span></p>
+      <p class="page-sub">{{ week_range }} — <span data-week-summary>{{ week_done|fa }} از {{ week_total|fa }} تسک انجام شده</span></p>
     </div>
     <nav class="row row-wrap" style="gap:.4rem" aria-label="جابه‌جایی بین هفته‌ها">
       <a class="btn btn-ghost btn-sm" href="{% url 'calendar_view:week' prev_week|date:'Y-m-d' %}"><svg class="i i-sm" aria-hidden="true"><use href="#i-chevron-right"/></svg>هفته‌ی قبل</a>

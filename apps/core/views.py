@@ -469,7 +469,7 @@ def cmdk_search(request):
         Task.objects.filter(user=request.user, title__icontains=query)
         .select_related("goal").order_by("-date", "id")[:CMDK_LIMITS["tasks"]]
     ):
-        hint = day_number(task.date) + (f" · {task.goal.title}" if task.goal else "")
+        hint = day_number(task.date) + (f" — {task.goal.title}" if task.goal else "")
         results.append({
             "kind": "task", "label": task.title, "hint": hint,
             "url": f"{reverse('tasks:list')}?date={task.date.isoformat()}",

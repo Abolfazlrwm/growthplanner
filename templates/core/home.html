@@ -78,7 +78,7 @@
             {% for goal in upcoming_goals %}
               <li>
                 <a href="{% url 'goals:edit' goal.pk %}">{{ goal.title }}</a>
-                <span class="text-sm deadline-meta">{{ goal.deadline|jalali:"withweekday" }} · {{ goal.progress_percent|fa }}٪</span>
+                <span class="text-sm deadline-meta">{{ goal.deadline|jalali:"withweekday" }} — {{ goal.progress_percent|fa }}٪</span>
               </li>
             {% endfor %}
           </ul>
