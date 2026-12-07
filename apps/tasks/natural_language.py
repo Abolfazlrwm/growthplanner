@@ -217,9 +217,10 @@ def parse_task_phrase(phrase: str, *, today: dt.date | None = None) -> ParsedTas
     text = duration_rx.sub(take_duration, text)
 
     priority_rules = (
-        ("high", r"(?<!\w)(?:اولویت\s*بالا|فوری|high\s+priority|urgent)(?!\w)"),
-        ("low", r"(?<!\w)(?:اولویت\s*کم|کم\s*اولویت|low\s+priority)(?!\w)"),
-        ("medium", r"(?<!\w)(?:اولویت\s*متوسط|medium\s+priority)(?!\w)"),
+        # "با اولویت بالا" / "with high priority": the preposition belongs to the phrase, not the title.
+        ("high", r"(?<!\w)(?:(?:با|with)\s+)?(?:اولویت\s*بالا|فوری|high\s+priority|urgent)(?!\w)"),
+        ("low", r"(?<!\w)(?:(?:با|with)\s+)?(?:اولویت\s*کم|کم\s*اولویت|low\s+priority)(?!\w)"),
+        ("medium", r"(?<!\w)(?:(?:با|with)\s+)?(?:اولویت\s*متوسط|medium\s+priority)(?!\w)"),
     )
     priority_hits = []
     for priority, pattern in priority_rules:
