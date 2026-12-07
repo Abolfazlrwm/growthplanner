@@ -34,7 +34,7 @@ class ContentSecurityPolicyTests(TestCase):
         response = self.client.get(reverse("core:home"))
         nonce = NONCE.search(response["Content-Security-Policy"]).group(1)
         html = response.content.decode()
-        inline = re.findall(r"<script(?![^>]*\bsrc=)(?![^>]*application/ld\+json)([^>]*)>", html)
+        inline = re.findall(r"<script(?![^>]*\bsrc=)(?![^>]*application/ld\+json)([^>]*)>", html, flags=re.IGNORECASE)
         self.assertTrue(inline)
         for attrs in inline:
             self.assertIn(f'nonce="{nonce}"', attrs)
