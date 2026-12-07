@@ -31,7 +31,7 @@ jobs:
       EMAIL_USE_TLS: ${{ vars.EMAIL_USE_TLS || 'True' }}
       DEFAULT_FROM_EMAIL: ${{ vars.DEFAULT_FROM_EMAIL || 'GrowthPlanner <no-reply@example.com>' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
