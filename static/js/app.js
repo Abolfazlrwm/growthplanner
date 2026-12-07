@@ -1,4 +1,4 @@
-/* رشد شخصی — small, dependency-free UI layer on top of HTMX.
+/* GrowthPlanner — small, dependency-free UI layer on top of HTMX.
    Everything here reacts to a user action (theme, menu, toast, task change). */
 (function () {
   "use strict";
@@ -432,6 +432,11 @@
     var elt = evt.detail.elt;
     if (evt.detail.successful && elt && elt.classList && elt.classList.contains("check")) haptic(12);
     if (evt.detail.successful && elt && elt.dataset && elt.dataset.toast) toast(elt.dataset.toast);
+    if (evt.detail.successful && elt && elt.matches && elt.matches("form[data-reset-on-success]")) {
+      elt.reset();
+      var refocus = elt.dataset.refocus && elt.querySelector(elt.dataset.refocus);
+      if (refocus) refocus.focus();
+    }
     refreshOtherViews(evt);
   });
   doc.body.addEventListener("htmx:afterSettle", function () {
@@ -830,6 +835,10 @@
     try { seen = localStorage.getItem("tour-v1") === "1"; } catch (e) { /* ignore */ }
     if (!seen) setTimeout(startTour, 1100);
   }
+
+  doc.addEventListener("click", function (evt) {
+    if (evt.target.closest("[data-reload]")) location.reload();
+  });
 
   /* ---------- Service worker (offline page + static caching) ---------- */
   var swUrl = doc.body.dataset.sw;

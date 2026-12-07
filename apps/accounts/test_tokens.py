@@ -72,8 +72,7 @@ class TokenLifecycleTests(TestCase):
         self.assertEqual(self.api.post("/api/token/revoke/").status_code, 401)
 
     def test_bad_token_answers_401_with_challenge(self):
-        """Regression: Session auth was first, so a bad token answered 403 and the mobile
-        app (which signs out on 401) kept showing a load error instead of the login."""
+        """Clients sign out on 401, so a bad token must not surface as 403."""
         response = self.get_tasks("not-a-real-token")
         self.assertEqual(response.status_code, 401)
         self.assertEqual(response["WWW-Authenticate"], "Token")

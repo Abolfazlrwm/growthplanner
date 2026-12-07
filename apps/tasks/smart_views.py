@@ -137,9 +137,7 @@ def board(request):
         tasks = tasks.filter(tags__id=tag_id)
     tasks = tasks.order_by("date", "start_time", "id")
 
-    # Rendering every task was linear in account history (6,000 tasks: ~4 s and 2.6 MB
-    # of HTML). Pages stay chronological; without an explicit page the board opens on
-    # the page that contains today instead of the oldest history.
+    # Chronological pages; without an explicit page, open on the one that contains today.
     paginator = Paginator(tasks, BOARD_PAGE_SIZE)
     raw_page = request.GET.get("page")
     if raw_page is None:

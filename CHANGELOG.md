@@ -5,6 +5,38 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [1.8.0] — 2026-12-07
+
+### Security
+
+- Fonts (Vazirmatn) and htmx are served from the app instead of cdn.jsdelivr.net, and pages send a strict Content-Security-Policy: scripts only from the origin plus a per-request nonce, no `unsafe-eval`, `object-src 'none'`, origin-only `base-uri`, `form-action` and `connect-src`. Inline handlers and `hx-on` moved to `app.js`; htmx runs with `allowEval` off. A `Permissions-Policy` header disables camera, microphone, geolocation, payment and USB.
+- Sign-in throttling is shared by every worker (database cache by default, Redis via `RATE_LIMIT_CACHE_URL`) and counts failed sign-ins per account across addresses (`AUTH_ACCOUNT_FAILURE_LIMIT`). `TRUSTED_CLIENT_IP_HEADER` opts into a proxy-supplied client address; previously everyone behind a proxy could share one bucket.
+- Email ownership is confirmed with a signed link before an address receives password reset links or notification email. Existing accounts keep their current address (migration `accounts.0003`).
+
+### Added
+
+- Email preferences in settings: notification email on/off and the weekly digest opt-in (previously admin-only, so the digest was unreachable).
+- `/privacy/`, a Persian and English description of what the app stores and sends, linked from the landing page and sign-up.
+- `X-Request-ID` on every response and in every log line; the 500 page shows it as a reference code.
+- `python manage.py seed_demo` builds a realistic sample account.
+- `README.en.md`, fresh screenshots in `docs/screenshots/`, and a configuration reference in both READMEs.
+
+### Fixed
+
+- The task board's "open" button stretched across each row; counts use Persian digits.
+- A middle dot between Persian numbers read as a zero ("۱۴۰۵ · ۱" looked like "۱۰۱۴۰۵"); numeric separators are now an em dash or the Persian comma.
+- The phrase parser left "با" in titles such as "مطالعه ... با اولویت بالا".
+- One product name, GrowthPlanner, in titles, the PWA manifest and emails.
+
+### Changed
+
+- cryptography 51.0.0; `actions/setup-node` v7; Dependabot groups updates and skips Django and Expo SDK majors, which are planned upgrades.
+
+### Upgrade notes
+
+- Run `python manage.py migrate`: it adds `accounts_emailverification`, trusts existing addresses, and creates the `growthplanner_ratelimit` cache table.
+- Behind Vercel or another proxy that overwrites the client IP header, set `TRUSTED_CLIENT_IP_HEADER` (Vercel: `HTTP_X_REAL_IP`).
+
 ## [1.7.0] — 2026-12-06
 
 ### Security

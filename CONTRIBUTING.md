@@ -23,6 +23,7 @@ GrowthPlanner is a Django project:
 ```bash
 pip install -r requirements-dev.txt     # app requirements + ruff, pip-audit, coverage
 python manage.py migrate
+python manage.py seed_demo                # a sample account with two months of data
 python manage.py test --noinput
 ruff check .
 ```

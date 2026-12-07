@@ -1,5 +1,5 @@
 <form id="task-form" hx-post="{% url 'tasks:create' %}" hx-target="#task-list" hx-swap="beforeend"
-      hx-on::after-request="if(event.detail.successful){this.reset();var t=this.querySelector('input[name=title]');if(t){t.focus();}}"
+      data-reset-on-success data-refocus="input[name=title]"
       class="card quick-add" aria-label="افزودن تسک">
   {% csrf_token %}
   <input type="hidden" name="date" value="{{ date|date:'Y-m-d' }}">

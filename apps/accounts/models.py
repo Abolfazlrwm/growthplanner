@@ -30,3 +30,27 @@ class DataImport(models.Model):
 
     def __str__(self):
         return f"Import {self.sha256[:12]} for user {self.user_id}"
+
+
+class EmailVerification(models.Model):
+    """Proof that the account owner controls an address.
+
+    Verification is tied to the exact address: changing the profile email makes the
+    account unverified again until the new address is confirmed.
+    """
+
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="email_verification",
+        verbose_name="کاربر",
+    )
+    email = models.EmailField("ایمیل")
+    verified_at = models.DateTimeField("زمان تأیید", null=True, blank=True)
+
+    class Meta:
+        verbose_name = "تأیید ایمیل"
+        verbose_name_plural = "تأییدهای ایمیل"
+
+    def __str__(self):
+        return f"Email verification for user {self.user_id}"

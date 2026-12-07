@@ -20,12 +20,12 @@
     <div><label class="field-label" for="board-priority">{% if ui_lang == "en" %}Priority{% else %}اولویت{% endif %}</label><select id="board-priority" class="field" name="priority"><option value="">{% if ui_lang == "en" %}Any priority{% else %}همهٔ اولویت‌ها{% endif %}</option>{% for value, label in priorities %}<option value="{{ value }}"{% if current_priority == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
     <div><label class="field-label" for="board-tag">{% if ui_lang == "en" %}Tag{% else %}برچسب{% endif %}</label><select id="board-tag" class="field" name="tag"><option value="">{% if ui_lang == "en" %}Any tag{% else %}همهٔ برچسب‌ها{% endif %}</option>{% for tag in tags %}<option value="{{ tag.pk }}"{% if current_tag == tag.pk|stringformat:'s' %} selected{% endif %}>#{{ tag.name }}</option>{% endfor %}</select></div>
   </div>
-  <div class="row mt-3" style="gap:.5rem"><button class="btn btn-primary" type="submit">{% if ui_lang == "en" %}Apply filters{% else %}اعمال فیلتر{% endif %}</button><a class="btn btn-ghost" href="{% url 'tasks:board' %}">{% if ui_lang == "en" %}Clear{% else %}پاک‌کردن{% endif %}</a><span class="muted text-sm">{{ tasks_count }} {% if ui_lang == "en" %}tasks{% else %}تسک{% endif %}</span></div>
+  <div class="row mt-3" style="gap:.5rem"><button class="btn btn-primary" type="submit">{% if ui_lang == "en" %}Apply filters{% else %}اعمال فیلتر{% endif %}</button><a class="btn btn-ghost" href="{% url 'tasks:board' %}">{% if ui_lang == "en" %}Clear{% else %}پاک‌کردن{% endif %}</a><span class="muted text-sm">{% if ui_lang == "en" %}{{ tasks_count }} tasks{% else %}{{ tasks_count|fa }} تسک{% endif %}</span></div>
 </form>
 
 {% for group in groups %}
 <section class="card mb-3" aria-labelledby="board-day-{{ group.date|date:'Ymd' }}">
-  <div class="row between mb-2"><h2 id="board-day-{{ group.date|date:'Ymd' }}" class="card-title">{% if ui_lang == "en" %}{{ group.date|date:"l, M j, Y" }}{% else %}{{ group.date|jalali:"withweekday" }}{% endif %}</h2><span class="chip">{{ group.tasks|length }}</span></div>
+  <div class="row between mb-2"><h2 id="board-day-{{ group.date|date:'Ymd' }}" class="card-title">{% if ui_lang == "en" %}{{ group.date|date:"l, M j, Y" }}{% else %}{{ group.date|jalali:"withweekday" }}{% endif %}</h2><span class="chip">{% if ui_lang == "en" %}{{ group.tasks|length }}{% else %}{{ group.tasks|length|fa }}{% endif %}</span></div>
   <ul class="task-list board-task-list">
   {% for task in group.tasks %}
     <li class="task" data-status="{{ task.status }}" data-priority="{{ task.priority }}">

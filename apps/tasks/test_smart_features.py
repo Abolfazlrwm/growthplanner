@@ -146,3 +146,20 @@ class SmartTaskFeatureTests(TestCase):
         task = Task.objects.create(user=self.user, title="visible", date=self.today)
         response = self.client.get(f"/api/tasks/{task.pk}/")
         self.assertEqual(response.json()["user"], self.user.pk)
+
+
+class PriorityPhraseTests(TestCase):
+    def test_preposition_before_the_priority_is_not_left_in_the_title(self):
+        cases = {
+            "فردا ساعت ۹ مطالعه برای ۳۰ دقیقه #یادگیری با اولویت بالا": ("مطالعه", "high"),
+            "خرید نان با اولویت کم": ("خرید نان", "low"),
+            "review notes with high priority": ("review notes", "high"),
+        }
+        for phrase, (title, priority) in cases.items():
+            with self.subTest(phrase=phrase):
+                parsed = parse_task_phrase(phrase)
+                self.assertEqual((parsed.title, parsed.priority), (title, priority))
+
+    def test_a_title_that_contains_ba_keeps_it(self):
+        parsed = parse_task_phrase("جلسه با تیم")
+        self.assertEqual(parsed.title, "جلسه با تیم")

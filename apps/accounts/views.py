@@ -6,6 +6,7 @@ from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.forms import PasswordResetForm
 from django.contrib.auth.views import PasswordResetView
 from django.core.serializers.json import DjangoJSONEncoder
 from django.http import JsonResponse
@@ -17,10 +18,12 @@ from django.conf import settings
 from django.views.decorators.http import require_POST
 
 from apps.goals.models import Goal
+from apps.notifications.models import NotificationPreference
 from apps.habits.models import Habit
 from apps.journal.models import DayNote
 from apps.tasks.models import Task
 
+from . import email_verification
 from .data_import import MAX_IMPORT_BYTES, DataImportError, import_account_data, parse_upload
 from .forms import AccountDeleteForm, DataImportForm, ProfileForm, RegistrationForm
 
@@ -40,6 +43,8 @@ class RegisterView(CreateView):
     def form_valid(self, form):
         response = super().form_valid(form)
         login(self.request, self.object)
+        if self.object.email:
+            email_verification.send(self.request, self.object, getattr(self.request, "ui_lang", "fa"))
         return response
 
 
@@ -53,18 +58,60 @@ class AccountSettingsView(LoginRequiredMixin, TemplateView):
         context["profile_form"] = ProfileForm(instance=self.request.user)
         context["import_form"] = DataImportForm()
         context["password_reset_enabled"] = settings.PASSWORD_RESET_ENABLED
+        context["email_verified"] = email_verification.is_verified(self.request.user)
+        context["notification_prefs"] = NotificationPreference.get_for(self.request.user)
         return context
 
 
 @login_required
 @require_POST
 def update_profile(request):
+    lang = getattr(request, "ui_lang", "fa")
     form = ProfileForm(request.POST, instance=request.user)
     if form.is_valid():
-        form.save()
-        messages.success(request, "پروفایل ذخیره شد." if getattr(request, "ui_lang", "fa") == "fa" else "Profile saved.")
+        email_changed = "email" in form.changed_data
+        user = form.save()
+        messages.success(request, "Profile saved." if lang == "en" else "پروفایل ذخیره شد.")
+        if email_changed:
+            email_verification.reset_for_new_address(user)
+            if user.email and email_verification.send(request, user, lang):
+                messages.info(request, "We sent a confirmation link to your new email." if lang == "en"
+                              else "پیوند تأیید به ایمیل تازه‌ات فرستاده شد.")
         return redirect("accounts:settings")
-    return render(request, "accounts/settings.html", {"profile_form": form, "password_reset_enabled": settings.PASSWORD_RESET_ENABLED}, status=400)
+    context = {
+        "profile_form": form,
+        "import_form": DataImportForm(),
+        "password_reset_enabled": settings.PASSWORD_RESET_ENABLED,
+        "email_verified": email_verification.is_verified(request.user),
+        "notification_prefs": NotificationPreference.get_for(request.user),
+    }
+    return render(request, "accounts/settings.html", context, status=400)
+
+
+def verify_email(request, token):
+    """Confirmation link from the verification email."""
+    lang = getattr(request, "ui_lang", "fa")
+    user = email_verification.confirm(token)
+    if user is None:
+        messages.error(request, "This confirmation link is invalid or has expired." if lang == "en"
+                       else "این پیوند تأیید نامعتبر است یا منقضی شده.")
+    else:
+        messages.success(request, "Your email is confirmed." if lang == "en" else "ایمیلت تأیید شد.")
+    return redirect("accounts:settings" if request.user.is_authenticated else "accounts:login")
+
+
+@login_required
+@require_POST
+def resend_verification(request):
+    lang = getattr(request, "ui_lang", "fa")
+    if email_verification.is_verified(request.user) or not request.user.email:
+        return redirect("accounts:settings")
+    if email_verification.send(request, request.user, lang):
+        messages.success(request, "A new confirmation link is on its way." if lang == "en" else "پیوند تأیید تازه فرستاده شد.")
+    else:
+        messages.error(request, "Please wait a minute before asking again, or check the email settings." if lang == "en"
+                       else "یک دقیقه صبر کن و دوباره امتحان کن، یا تنظیمات ایمیل را بررسی کن.")
+    return redirect("accounts:settings")
 
 
 @login_required
@@ -176,8 +223,17 @@ def delete_account(request):
     )
 
 
+class VerifiedEmailPasswordResetForm(PasswordResetForm):
+    """Reset links only go to addresses the account owner has confirmed."""
+
+    def get_users(self, email):
+        return (user for user in super().get_users(email) if email_verification.is_verified(user))
+
+
 class ManagedPasswordResetView(PasswordResetView):
     """Do not pretend that production console output is delivered email."""
+
+    form_class = VerifiedEmailPasswordResetForm
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['password_reset_disabled'] = not settings.PASSWORD_RESET_ENABLED

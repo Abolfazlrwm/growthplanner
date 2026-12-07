@@ -13,10 +13,8 @@ JALALI_WEEKDAYS = ("شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه"
 FRIDAY_WEEKDAY = 6
 _PERSIAN_DIGITS = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
 
-# The planner's supported calendar span, shared by the natural-language parser and the
-# month view: Jalali years 1300-1599 (Gregorian 1921-03-21 .. 2221-03-20). Dates far
-# outside it cannot be converted to Jalali at all (e.g. 0001-01-01 or 9999-12-31), so
-# letting one into the database made every page that renders it fail with HTTP 500.
+# Supported calendar span, shared with the NL parser and the month view: Jalali 1300-1599
+# (Gregorian 1921-03-21 .. 2221-03-20). jdatetime cannot represent dates far outside it.
 MIN_JALALI_YEAR = 1300
 MAX_JALALI_YEAR = 1599
 PLANNER_MIN_DATE = jdatetime.date(MIN_JALALI_YEAR, 1, 1).togregorian()

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   رشد شخصی — design system «کاشی و بامداد»
+   GrowthPlanner — design system «کاشی و بامداد»
    Plain CSS, no build step: tokens → base → layout → components → pages.
    Everything colour-related reads from the custom properties below, so light
    and dark mode are just two token sets.
@@ -426,6 +426,10 @@ select.field { appearance: none; -webkit-appearance: none; padding-inline-end: 2
 .check.htmx-request { opacity: .6; }
 
 .task-body { min-width: 0; }
+.privacy { max-width: 46rem; margin-inline: auto; }
+.privacy-list { margin: .5rem 0 0; padding-inline-start: 1.2rem; display: grid; gap: .45rem; line-height: 1.9; }
+.email-status { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.board-task-list .task { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
 .task-title { font-weight: 600; line-height: 1.6; overflow-wrap: anywhere; }
 .task-meta { display: flex; flex-wrap: wrap; gap: .35rem .5rem; margin-top: .25rem; }
 .task-fail { margin-top: .35rem; font-size: .85rem; color: var(--danger); }

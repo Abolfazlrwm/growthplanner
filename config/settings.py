@@ -15,6 +15,8 @@ DEBUG = env("DEBUG")
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["localhost", "127.0.0.1", "testserver"])
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 PUBLIC_ORIGIN = env("PUBLIC_ORIGIN", default="").rstrip("/")
+# Shown on /privacy/ when set: who to contact about this deployment.
+PRIVACY_CONTACT_EMAIL = env("PRIVACY_CONTACT_EMAIL", default="")
 # Bearer token for the scheduled-jobs endpoint (/jobs/run/); Vercel's own
 # auto-generated CRON_SECRET is accepted alongside it by the view itself.
 CRON_SECRET_ALT = env("CRON_SECRET_ALT", default="")
@@ -29,6 +31,7 @@ INSTALLED_APPS = [
     "apps.journal", "apps.calendar_view", "apps.assistant", "apps.notifications",
 ]
 MIDDLEWARE = [
+    "apps.core.request_id.RequestIdMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -84,8 +87,8 @@ STORAGES = {
 }
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 REST_FRAMEWORK = {
-    # Token first: DRF builds the 401 challenge from the first class. With Session first,
-    # a missing/expired token answered 403 and API clients could not tell they must sign in.
+    # Token first: DRF takes the WWW-Authenticate challenge from the first class, which
+    # turns auth failures into 401 (sign in again) instead of 403.
     "DEFAULT_AUTHENTICATION_CLASSES": ["apps.accounts.authentication.ExpiringTokenAuthentication", "rest_framework.authentication.SessionAuthentication"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
@@ -102,7 +105,18 @@ DATA_UPLOAD_MAX_MEMORY_SIZE = 1024 * 1024
 # Lifetime of API (mobile) tokens in days; 0 disables expiry. Expired tokens are
 # replaced on the next POST /api/token/.
 API_TOKEN_TTL_DAYS = env.int("API_TOKEN_TTL_DAYS", default=90)
-AUTH_RATE_LIMIT = 30
+# Sign-in throttling (apps.core.ratelimit). Counters live in a shared cache so every worker
+# and serverless instance sees the same numbers; the default is a database table created
+# by `migrate`. Set TRUSTED_CLIENT_IP_HEADER only behind a proxy that overwrites it
+# (Vercel: HTTP_X_REAL_IP); otherwise clients could pick their own bucket.
+AUTH_RATE_LIMIT = env.int("AUTH_RATE_LIMIT", default=30)
+AUTH_ACCOUNT_FAILURE_LIMIT = env.int("AUTH_ACCOUNT_FAILURE_LIMIT", default=10)
+TRUSTED_CLIENT_IP_HEADER = env("TRUSTED_CLIENT_IP_HEADER", default="")
+RATE_LIMIT_CACHE_TABLE = "growthplanner_ratelimit"
+CACHES = {
+    "default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"},
+    "ratelimit": env.cache("RATE_LIMIT_CACHE_URL", default=f"dbcache://{RATE_LIMIT_CACHE_TABLE}"),
+}
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "core:home"
 LOGOUT_REDIRECT_URL = "accounts:login"
@@ -132,7 +146,9 @@ if not DEBUG:
     X_FRAME_OPTIONS = "DENY"
 LOGGING = {
     "version": 1, "disable_existing_loggers": False,
-    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "filters": {"request_id": {"()": "apps.core.request_id.RequestIdFilter"}},
+    "formatters": {"plain": {"format": "%(asctime)s %(levelname)s [%(request_id)s] %(name)s: %(message)s"}},
+    "handlers": {"console": {"class": "logging.StreamHandler", "filters": ["request_id"], "formatter": "plain"}},
     "root": {"handlers": ["console"], "level": "INFO"},
     "loggers": {"django.request": {"handlers": ["console"], "level": "ERROR", "propagate": False}},
 }

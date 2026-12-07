@@ -1,8 +1,4 @@
-"""Expiring API tokens.
-
-DRF's stock TokenAuthentication keeps one token per user forever. A leaked token
-therefore stayed valid indefinitely; tokens now expire after API_TOKEN_TTL_DAYS.
-"""
+"""Token authentication with a lifetime (API_TOKEN_TTL_DAYS; 0 disables expiry)."""
 import datetime as dt
 
 from django.conf import settings

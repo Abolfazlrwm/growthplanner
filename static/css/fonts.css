@@ -1,0 +1,10 @@
+/* Vazirmatn v33.0.3 (SIL OFL 1.1, see ../fonts/Vazirmatn-OFL.txt), served locally:
+   one variable file covers weights 100-900 and keeps the UI usable where public CDNs are slow or blocked. */
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("../fonts/Vazirmatn-Variable.woff2") format("woff2-variations"),
+       url("../fonts/Vazirmatn-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}

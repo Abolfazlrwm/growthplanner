@@ -9,6 +9,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.accounts.models import EmailVerification
 from apps.goals.models import Goal, Milestone
 from apps.habits.models import Habit
 from apps.notifications.models import (
@@ -31,6 +32,11 @@ from apps.tasks.models import Task, TaskStatus
 
 User = get_user_model()
 
+
+def confirm_email(user):
+    """Notification email only goes to confirmed addresses."""
+    EmailVerification.objects.create(user=user, email=user.email, verified_at=timezone.now())
+
 # A "configured SMTP" environment whose real backend is the in-memory collector,
 # so send_outbox exercises its full path and mail.outbox captures deliveries.
 SMTP_LIKE = {
@@ -43,6 +49,7 @@ class NotifyServiceTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.user = User.objects.create_user("ali", password="pass12345", email="ali@example.com")
+        confirm_email(cls.user)
 
     def test_notify_creates_an_in_app_notification(self):
         notification = notify(self.user, NotificationKind.SYSTEM, "سلام", body="متن", url="/")
@@ -91,6 +98,7 @@ class OutboxDeliveryTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.user = User.objects.create_user("ali", password="pass12345", email="ali@example.com")
+        confirm_email(cls.user)
 
     @override_settings(**SMTP_LIKE)
     def test_send_outbox_delivers_and_marks_sent(self):
@@ -206,6 +214,7 @@ class ReminderCommandTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.user = User.objects.create_user("ali", password="pass12345", email="ali@example.com")
+        confirm_email(cls.user)
 
     @override_settings(**SMTP_LIKE)
     def test_open_tasks_produce_one_reminder_and_no_duplicate_on_rerun(self):
@@ -232,6 +241,7 @@ class DigestTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.user = User.objects.create_user("ali", password="pass12345", email="ali@example.com")
+        confirm_email(cls.user)
 
     @override_settings(**SMTP_LIKE)
     def test_opted_in_users_get_a_weekly_digest(self):

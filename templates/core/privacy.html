@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}{% if ui_lang == 'en' %}Privacy{% else %}حریم خصوصی{% endif %}{% endblock %}
+{% block robots %}index,follow{% endblock %}
+{% block meta_description %}{% if ui_lang == 'en' %}What GrowthPlanner stores, what it sends, and how you control your data.{% else %}GrowthPlanner چه چیزی ذخیره می‌کند، چه چیزی می‌فرستد و چطور داده‌هایت را کنترل می‌کنی.{% endif %}{% endblock %}
+
+{% block content %}
+<article class="privacy">
+  <header class="page-head">
+    <div>
+      <h1>{% if ui_lang == 'en' %}Privacy{% else %}حریم خصوصی{% endif %}</h1>
+      <p class="page-sub">{% if ui_lang == 'en' %}A plain description of what this app does with your data.{% else %}توضیح ساده‌ای از این‌که این برنامه با داده‌هایت چه می‌کند.{% endif %}</p>
+    </div>
+  </header>
+  {% for section in sections %}
+    <section class="card mb-3" id="{{ section.id }}" aria-labelledby="{{ section.id }}-h">
+      <h2 id="{{ section.id }}-h" class="card-title">{{ section.title }}</h2>
+      <ul class="privacy-list">{% for item in section.items %}<li>{{ item }}</li>{% endfor %}</ul>
+    </section>
+  {% endfor %}
+  {% if contact_email %}
+    <p class="text-sm muted">{% if ui_lang == 'en' %}Questions about this instance:{% else %}پرسش دربارهٔ این نسخه:{% endif %} <a class="ltr" href="mailto:{{ contact_email }}">{{ contact_email }}</a></p>
+  {% endif %}
+</article>
+{% endblock %}

@@ -1,7 +1,4 @@
-"""Regression tests: malformed identifiers in URLs and forms must never produce HTTP 500.
-
-Each case reproduces a crash found by fuzzing every routed URL with hostile values.
-"""
+"""Malformed identifiers in URLs and forms are ignored or rejected, never a server error."""
 from django.contrib.auth import get_user_model
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
