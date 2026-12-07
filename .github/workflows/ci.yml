@@ -57,6 +57,8 @@ jobs:
           cache-dependency-path: mobile/package-lock.json
       - name: Install locked mobile dependencies
         run: npm ci
+      - name: Expo SDK compatibility
+        run: npx expo install --check
       - name: TypeScript typecheck
         run: npm run typecheck
       - name: Audit mobile dependencies

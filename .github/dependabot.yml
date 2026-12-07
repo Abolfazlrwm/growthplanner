@@ -26,11 +26,15 @@ updates:
         update-types: ["minor", "patch"]
     ignore:
       # Expo SDK upgrades (expo, react-native, react and the expo-* modules move together)
-      # are planned changes, not weekly bumps.
+      # are planned changes, not weekly bumps. Expo modules version their minors with the
+      # SDK (expo-asset 11.0 = SDK 52, 11.1 = SDK 53), so only patches are taken automatically;
+      # `npx expo install --check` is the source of truth.
       - dependency-name: expo
         update-types: ["version-update:semver-major"]
       - dependency-name: "expo-*"
-        update-types: ["version-update:semver-major"]
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+      - dependency-name: "@react-native-async-storage/async-storage"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
       - dependency-name: react-native
         update-types: ["version-update:semver-minor", "version-update:semver-major"]
       - dependency-name: react
