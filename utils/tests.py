@@ -2,7 +2,9 @@ import datetime as dt
 
 import jdatetime
 from django.test import SimpleTestCase
+from django.utils import timezone, translation
 
+from utils import dates
 from utils.jalali import (
     build_month_grid, format_jalali, jalali_month_bounds,
     next_month, prev_month, to_jalali,
@@ -23,6 +25,37 @@ class JalaliTests(SimpleTestCase):
         # 20:30 UTC on 20 March is already 21 March in Tehran (UTC+3:30).
         value = dt.datetime(2026, 3, 20, 20, 30, tzinfo=dt.timezone.utc)
         self.assertEqual(to_jalali(value), jdatetime.date(1405, 1, 1))
+
+
+class LocalDateLabelTests(SimpleTestCase):
+    def test_tehran_midnight_changes_both_languages_at_the_same_instant(self):
+        stamp = dt.datetime(2026, 3, 20, 20, 30, tzinfo=dt.timezone.utc)
+        with timezone.override("Asia/Tehran"), translation.override("fa"):
+            self.assertEqual(dates.full_date(stamp), "شنبه ۱ فروردین ۱۴۰۵")
+            self.assertEqual(dates.short_date(stamp), "۱ فروردین")
+            self.assertEqual(dates.weekday_name(stamp), "شنبه")
+            self.assertEqual(dates.week_start(stamp), dt.date(2026, 3, 21))
+        with timezone.override("Asia/Tehran"), translation.override("en"):
+            self.assertEqual(dates.full_date(stamp), "Sat, Mar 21, 2026")
+            self.assertEqual(dates.short_date(stamp), "Mar 21")
+            self.assertTrue(dates.is_weekend(stamp))
+            self.assertEqual(dates.day_number(stamp), "21")
+
+    def test_date_labels_follow_the_active_timezone_not_a_hardcoded_offset(self):
+        stamp = dt.datetime(2026, 1, 1, 2, tzinfo=dt.timezone.utc)
+        with timezone.override("America/New_York"), translation.override("en"):
+            self.assertEqual(dates.full_date(stamp, with_weekday=False), "Dec 31, 2025")
+            self.assertEqual(dates.month_key(stamp), 12)
+            self.assertEqual(dates.month_label(stamp), "Dec")
+            self.assertEqual(dates.year_text(stamp), "2025")
+            self.assertEqual(dates.week_range_text(stamp, stamp), "Dec 31 – Dec 31, 2025")
+
+    def test_naive_and_date_only_inputs_keep_their_calendar_day(self):
+        with timezone.override("Asia/Tehran"), translation.override("en"):
+            day = dt.date(2026, 3, 20)
+            naive = dt.datetime(2026, 3, 20, 23, 59)
+            self.assertEqual(dates.full_date(naive), dates.full_date(day))
+            self.assertEqual(dates.week_start(naive), dates.week_start(day))
 
 
 class MonthGridTests(SimpleTestCase):
