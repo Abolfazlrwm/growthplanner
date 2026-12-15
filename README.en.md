@@ -24,6 +24,11 @@ Jalali calendar, full right-to-left support, Persian and English — no separate
 - **Your data stays yours.** JSON export and import, full account deletion, no analytics or third-party trackers.
 - **Small and dependable.** Django + HTMX, 550+ automated tests, a strict Content-Security-Policy and a one-command deploy.
 
+**A reproducible Persian example:** with the reference date fixed to 20 March 2026,
+`فردا ساعت ۹ گزارش را بنویس برای ۴۵ دقیقه #کار اولویت بالا` becomes a high-priority
+task on 21 March, 09:00–09:45, tagged `کار`. A bare weekday produces a preview
+warning rather than silently picking a week. [Date and language tests](apps/tasks/test_smart_features.py).
+
 ## Features
 
 | Area | What you get |
