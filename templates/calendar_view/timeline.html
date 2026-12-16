@@ -5,9 +5,17 @@
 
 {% block content %}
   <div class="cal-nav">
-    <a href="{% url 'calendar_view:timeline' prev_date|date:'Y-m-d' %}" class="btn btn-ghost btn-sm" aria-label="روز قبل"><svg class="i i-sm" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="only-desktop">دیروز</span></a>
+    {% if prev_date %}
+      <a href="{% url 'calendar_view:timeline' prev_date|date:'Y-m-d' %}" class="btn btn-ghost btn-sm" aria-label="روز قبل"><svg class="i i-sm" aria-hidden="true"><use href="#i-chevron-right"/></svg><span class="only-desktop">دیروز</span></a>
+    {% else %}
+      <span aria-hidden="true"></span>
+    {% endif %}
     <h1 style="font-size:1.15rem;text-align:center">{{ date|jalali:"withweekday" }}</h1>
-    <a href="{% url 'calendar_view:timeline' next_date|date:'Y-m-d' %}" class="btn btn-ghost btn-sm" aria-label="روز بعد"><span class="only-desktop">فردا</span><svg class="i i-sm" aria-hidden="true"><use href="#i-chevron-left"/></svg></a>
+    {% if next_date %}
+      <a href="{% url 'calendar_view:timeline' next_date|date:'Y-m-d' %}" class="btn btn-ghost btn-sm" aria-label="روز بعد"><span class="only-desktop">فردا</span><svg class="i i-sm" aria-hidden="true"><use href="#i-chevron-left"/></svg></a>
+    {% else %}
+      <span aria-hidden="true"></span>
+    {% endif %}
   </div>
   <div class="row between mb-4 text-sm">
     {% if not is_today %}<a href="{% url 'calendar_view:timeline' %}" class="chip chip-primary" style="padding:.2rem .9rem;text-decoration:none">برو به امروز</a>{% else %}<span></span>{% endif %}

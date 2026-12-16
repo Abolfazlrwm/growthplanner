@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+
+- Calendar links, week-board forms and habit sync stay inside the supported range (Jalali 1300–1599). The English calendar now reaches the final supported day in March 2221 instead of jumping back to the current month after 2200.
+- Moving or copying a task to tomorrow no longer creates unreachable tasks or overflows on older, out-of-range dates. The actions are hidden when unavailable, and direct requests leave the original task unchanged.
+
 ## [1.8.1] — 2026-12-07
 
 ### Security

@@ -10,8 +10,9 @@ from django.utils import timezone
 from apps.habits.services import sync_habits_for_date, sync_habits_for_range
 from apps.tasks.models import Task
 from utils.jalali import (
-    JALALI_MONTHS, build_month_grid, next_month, parse_planner_date, prev_month, to_jalali,
-    to_persian_digits,
+    JALALI_MONTHS, MAX_JALALI_YEAR, MIN_JALALI_YEAR, PLANNER_MAX_DATE, PLANNER_MIN_DATE,
+    build_month_grid, is_planner_date, next_month, parse_planner_date, prev_month,
+    shift_planner_day, to_jalali, to_persian_digits,
 )
 
 from utils.dates import (
@@ -58,30 +59,36 @@ def _weekday_headers(english):
 def month_view(request, year=None, month=None):
     english = is_english()
     today = timezone.localdate()
-    today_j = to_jalali(today)
     if english:
-        # The URL carries a Gregorian year/month in English mode; fall back to "now" when a
-        # Jalali-looking value (e.g. left over from switching language) arrives.
-        if year is None or month is None or not (1900 <= year <= 2200 and 1 <= month <= 12):
-            year, month = today.year, today.month
+        first_month = (PLANNER_MIN_DATE.year, PLANNER_MIN_DATE.month)
+        last_month = (PLANNER_MAX_DATE.year, PLANNER_MAX_DATE.month)
+        current = today
+    else:
+        first_month = (MIN_JALALI_YEAR, 1)
+        last_month = (MAX_JALALI_YEAR, 12)
+        current = to_jalali(today)
+
+    # Language switches can leave the other calendar's year and month in the URL.
+    if (
+        year is None or month is None or not 1 <= month <= 12
+        or not first_month <= (year, month) <= last_month
+    ):
+        year, month = current.year, current.month
+
+    if english:
         grid = _gregorian_grid(year, month)
         prev_year, prev_m = (year, month - 1) if month > 1 else (year - 1, 12)
         next_year, next_m = (year, month + 1) if month < 12 else (year + 1, 1)
         month_name, year_label = EN_MONTHS[month - 1], str(year)
-        is_current = (year, month) == (today.year, today.month)
     else:
-        # Jalali months the parser accepts elsewhere: 1300–1599; anything
-        # Gregorian-looking falls back to the current month.
-        if year is None or month is None or not (1300 <= year <= 1599 and 1 <= month <= 12):
-            year, month = today_j.year, today_j.month
         grid = build_month_grid(year, month)
         prev_year, prev_m = prev_month(year, month)
         next_year, next_m = next_month(year, month)
         month_name, year_label = JALALI_MONTHS[month - 1], to_persian_digits(year)
-        is_current = (year, month) == (today_j.year, today_j.month)
 
-    grid_start = grid[0][0]["gregorian"]
-    grid_end = grid[-1][-1]["gregorian"]
+    # Keep the weekday columns aligned without syncing or exposing unsupported days.
+    grid_start = max(grid[0][0]["gregorian"], PLANNER_MIN_DATE)
+    grid_end = min(grid[-1][-1]["gregorian"], PLANNER_MAX_DATE)
     sync_habits_for_range(request.user, grid_start, grid_end)
 
     statuses_by_date = {}
@@ -93,6 +100,7 @@ def month_view(request, year=None, month=None):
 
     for week in grid:
         for day in week:
+            day["available"] = is_planner_date(day["gregorian"])
             present = statuses_by_date.get(day["gregorian"], set())
             day["dots"] = [
                 STATUS_DOT_CLASS[s] for s in STATUS_DOT_ORDER if s in present
@@ -106,7 +114,9 @@ def month_view(request, year=None, month=None):
         "year_fa": year_label,
         "prev_year": prev_year, "prev_month": prev_m,
         "next_year": next_year, "next_month": next_m,
-        "is_current_month": is_current,
+        "has_prev_month": (year, month) > first_month,
+        "has_next_month": (year, month) < last_month,
+        "is_current_month": (year, month) == (current.year, current.month),
         "today_gregorian": today,
         "weekdays": _weekday_headers(english),
     }
@@ -139,8 +149,8 @@ def day_timeline(request, date=None):
         "now_minutes": now.hour * 60 + now.minute if is_today else None,
         "timed_positions": timed_positions,
         "untimed_tasks": untimed_tasks,
-        "prev_date": the_date - dt.timedelta(days=1),
-        "next_date": the_date + dt.timedelta(days=1),
+        "prev_date": shift_planner_day(the_date, -1),
+        "next_date": shift_planner_day(the_date, 1),
         "is_today": is_today,
     }
     return render(request, "calendar_view/timeline.html", context)
@@ -148,7 +158,7 @@ def day_timeline(request, date=None):
 
 @login_required
 def week_view(request, date=None):
-    """A seven-day board (Saturday → Friday) around `date`, for planning the whole week."""
+    """The local week around `date`, clipped to the supported range at either end."""
     if date is None:
         anchor = timezone.localdate()
     else:
@@ -156,8 +166,9 @@ def week_view(request, date=None):
         if anchor is None:
             raise Http404("تاریخ نامعتبر است.")
 
-    start = week_start(anchor)  # Saturday in Persian, Monday in English
-    end = start + dt.timedelta(days=6)
+    origin = week_start(anchor)  # Saturday in Persian, Monday in English
+    start = max(origin, PLANNER_MIN_DATE)
+    end = min(origin + dt.timedelta(days=6), PLANNER_MAX_DATE)
     sync_habits_for_range(request.user, start, end)
 
     by_day = {}
@@ -169,7 +180,7 @@ def week_view(request, date=None):
     today = timezone.localdate()
     days = []
     week_total = week_done = 0
-    for offset in range(7):
+    for offset in range((end - start).days + 1):
         day = start + dt.timedelta(days=offset)
         tasks = by_day.get(day, [])
         done = sum(1 for t in tasks if t.status == "done")
@@ -192,8 +203,8 @@ def week_view(request, date=None):
         "days": days,
         "week_start": start,
         "week_range": week_range_text(start, end),
-        "prev_week": start - dt.timedelta(days=7),
-        "next_week": start + dt.timedelta(days=7),
+        "prev_week": max(origin - dt.timedelta(days=7), PLANNER_MIN_DATE) if start > PLANNER_MIN_DATE else None,
+        "next_week": shift_planner_day(end, 1),
         "is_current_week": start <= today <= end,
         "week_total": week_total,
         "week_done": week_done,

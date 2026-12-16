@@ -4,9 +4,8 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Case, F, IntegerField, Q, Value, When
 from django.utils import timezone
-from datetime import timedelta
 
-from utils.jalali import validate_planner_date
+from utils.jalali import shift_planner_day, validate_planner_date
 
 
 class TaskStatus(models.TextChoices):
@@ -120,6 +119,11 @@ class Task(models.Model):
         if self.habit_id and self.user_id and self.habit.user_id != self.user_id:
             raise ValidationError({"habit": "این عادت متعلق به کاربر دیگری است."})
 
+    @property
+    def tomorrow(self):
+        """Next supported day for moving or copying this task, if any."""
+        return shift_planner_day(self.date, 1)
+
     def move_to_tomorrow(self):
         """Push the task one day forward and mark it as moved.
 
@@ -130,7 +134,10 @@ class Task(models.Model):
         """
         if not self.is_open:
             raise ValueError("Only open tasks can be moved.")
-        self.date += timedelta(days=1)
+        target = self.tomorrow
+        if target is None:
+            raise ValueError("The next day is outside the planner calendar.")
+        self.date = target
         self.status = TaskStatus.MOVED
         update_fields = ["date", "status"]
         if self.habit_id:
