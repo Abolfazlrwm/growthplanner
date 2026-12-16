@@ -12,7 +12,8 @@ from django.views.decorators.http import require_POST
 from apps.habits.services import sync_habits_for_date
 from apps.journal.forms import DayNoteForm
 from apps.journal.models import DayNote
-from utils.jalali import parse_planner_date
+from utils.dates import is_english
+from utils.jalali import parse_planner_date, shift_planner_day
 from utils.params import parse_id
 
 from .forms import FailTaskForm, SubTaskForm, TaskDetailForm, TaskForm
@@ -39,6 +40,8 @@ def task_list(request):
         request, "tasks/list.html",
         {
             "tasks": tasks, "form": form, "date": date,
+            "prev_date": shift_planner_day(date, -1),
+            "next_date": shift_planner_day(date, 1),
             "is_today": date == timezone.localdate(), "note_form": note_form,
         },
     )
@@ -89,6 +92,11 @@ def task_fail(request, pk):
     return render(request, "tasks/_task_fail_form.html", {"form": form, "task": task})
 
 
+def _outside_calendar():
+    message = "The next day is outside the calendar." if is_english() else "روز بعد خارج از بازهٔ تقویم است."
+    return HttpResponse(message, status=400, content_type="text/plain; charset=utf-8")
+
+
 @login_required
 @require_POST
 def task_move(request, pk):
@@ -97,6 +105,8 @@ def task_move(request, pk):
     try:
         task.move_to_tomorrow()
     except ValueError:
+        if task.tomorrow is None:
+            return _outside_calendar()
         return HttpResponse("Only unfinished tasks can be moved.", status=400)
     return render(request, "tasks/_empty.html")
 
@@ -118,11 +128,14 @@ def task_duplicate(request, pk):
     its own recurrence, so a manual duplicate is always a standalone, one-off task.
     """
     original = get_object_or_404(Task, pk=pk, user=request.user)
+    target = original.tomorrow
+    if target is None:
+        return _outside_calendar()
     new_task = Task.objects.create(
         user=request.user,
         title=original.title,
         goal=original.goal,
-        date=original.date + dt.timedelta(days=1),
+        date=target,
         start_time=original.start_time,
         end_time=original.end_time,
         priority=original.priority,
@@ -232,9 +245,8 @@ def task_reschedule(request, pk):
     history, so both are refused. Returns the refreshed row for the client to place.
     """
     task = get_object_or_404(Task, pk=pk, user=request.user)
-    try:
-        new_date = dt.date.fromisoformat(request.POST.get("date", ""))
-    except ValueError:
+    new_date = parse_planner_date(request.POST.get("date"))
+    if new_date is None:
         return HttpResponse("تاریخ نامعتبر است.", status=400, content_type="text/plain; charset=utf-8")
     if abs((new_date - timezone.localdate()).days) > RESCHEDULE_MAX_DAYS:
         return HttpResponse("این تاریخ خیلی دور است.", status=400, content_type="text/plain; charset=utf-8")

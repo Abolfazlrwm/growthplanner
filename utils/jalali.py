@@ -28,6 +28,18 @@ def is_planner_date(value: dt.date) -> bool:
     return PLANNER_MIN_DATE <= value <= PLANNER_MAX_DATE
 
 
+def shift_planner_day(day: dt.date, days: int) -> dt.date | None:
+    """Return a supported neighbour, or None for invalid sources or destinations."""
+    if isinstance(day, dt.datetime):
+        day = day.date()
+    if not is_planner_date(day):
+        return None
+    # Check the offset first: even a legacy date or a large jump must not overflow.
+    if not (PLANNER_MIN_DATE - day).days <= days <= (PLANNER_MAX_DATE - day).days:
+        return None
+    return day + dt.timedelta(days=days)
+
+
 def validate_planner_date(value: dt.date) -> None:
     """Model/form/serializer validator for every user-entered planner date."""
     from django.core.exceptions import ValidationError

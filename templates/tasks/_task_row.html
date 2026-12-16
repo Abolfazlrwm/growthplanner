@@ -37,11 +37,15 @@
       <a class="icon-btn act-focus" href="{% url 'core:focus' %}?task={{ task.id }}" aria-label="تمرکز روی «{{ task.title }}»" title="حالت تمرکز"><svg class="i" aria-hidden="true"><use href="#i-timer"/></svg></a>
       <button type="button" class="icon-btn act-fail" aria-label="ثبت نشدنِ «{{ task.title }}»" title="نشد"
               hx-get="{% url 'tasks:fail' task.id %}" hx-target="closest .task" hx-swap="outerHTML"><svg class="i" aria-hidden="true"><use href="#i-x-circle"/></svg></button>
-      <button type="button" class="icon-btn act-move" aria-label="انتقال «{{ task.title }}» به فردا" title="برو فردا" data-toast="به فردا منتقل شد"
-              hx-post="{% url 'tasks:move' task.id %}" hx-target="closest .task" hx-swap="delete swap:220ms"><svg class="i" aria-hidden="true"><use href="#i-forward"/></svg></button>
+      {% if task.tomorrow %}
+        <button type="button" class="icon-btn act-move" aria-label="انتقال «{{ task.title }}» به فردا" title="برو فردا" data-toast="به فردا منتقل شد"
+                hx-post="{% url 'tasks:move' task.id %}" hx-target="closest .task" hx-swap="delete swap:220ms"><svg class="i" aria-hidden="true"><use href="#i-forward"/></svg></button>
+      {% endif %}
     {% endif %}
-    <button type="button" class="icon-btn" aria-label="ساخت کپی «{{ task.title }}» برای فردا" title="کپی برای فردا"
-            hx-post="{% url 'tasks:duplicate' task.id %}" hx-target="closest .task" hx-swap="outerHTML"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg></button>
+    {% if task.tomorrow %}
+      <button type="button" class="icon-btn" aria-label="ساخت کپی «{{ task.title }}» برای فردا" title="کپی برای فردا"
+              hx-post="{% url 'tasks:duplicate' task.id %}" hx-target="closest .task" hx-swap="outerHTML"><svg class="i" aria-hidden="true"><use href="#i-copy"/></svg></button>
+    {% endif %}
     {% if not task.habit and task.is_open %}
       <button type="button" class="icon-btn act-resched" aria-label="تغییر روزِ «{{ task.title }}»" title="تغییر روز"
               data-resched data-url="{% url 'tasks:reschedule' task.id %}"><svg class="i" aria-hidden="true"><use href="#i-resched"/></svg></button>

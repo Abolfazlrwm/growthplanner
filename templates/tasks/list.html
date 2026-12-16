@@ -13,9 +13,17 @@
   </div>
 
   <nav class="row between mb-4" aria-label="جابه‌جایی بین روزها">
-    <a class="btn btn-ghost btn-sm" href="?date={{ date|add_days:-1|date:'Y-m-d' }}"><svg class="i i-sm" aria-hidden="true"><use href="#i-chevron-right"/></svg>روز قبل</a>
+    {% if prev_date %}
+      <a class="btn btn-ghost btn-sm" href="?date={{ prev_date|date:'Y-m-d' }}"><svg class="i i-sm" aria-hidden="true"><use href="#i-chevron-right"/></svg>روز قبل</a>
+    {% else %}
+      <span aria-hidden="true"></span>
+    {% endif %}
     {% if not is_today %}<a class="btn btn-sm" style="--_bg:var(--primary-soft);--_fg:var(--primary-text);--_hv:var(--line)" href="{% url 'tasks:list' %}">برو به امروز</a>{% endif %}
-    <a class="btn btn-ghost btn-sm" href="?date={{ date|add_days:1|date:'Y-m-d' }}">روز بعد<svg class="i i-sm" aria-hidden="true"><use href="#i-chevron-left"/></svg></a>
+    {% if next_date %}
+      <a class="btn btn-ghost btn-sm" href="?date={{ next_date|date:'Y-m-d' }}">روز بعد<svg class="i i-sm" aria-hidden="true"><use href="#i-chevron-left"/></svg></a>
+    {% else %}
+      <span aria-hidden="true"></span>
+    {% endif %}
   </nav>
 
   <div id="task-form-wrap">{% include "tasks/_task_form.html" %}</div>
