@@ -88,9 +88,9 @@
   function openAppearance(trigger) {
     if (!apPop) return;
     closeDrawer(false);
-    apTrigger = trigger || null;
+    apTrigger = trigger;
     apPop.hidden = false; apBack.hidden = false;
-    if (trigger && trigger.setAttribute) trigger.setAttribute("aria-expanded", "true");
+    trigger.setAttribute("aria-expanded", "true");
     var first = apPop.querySelector('[aria-checked="true"]') || apPop.querySelector("button, a");
     if (first) first.focus();
   }

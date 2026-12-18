@@ -100,7 +100,7 @@ class MonthGridTests(SimpleTestCase):
         # but every padding day must be adjacent (previous or next jalali month).
         for day in padding:
             j = to_jalali(day["gregorian"])
-            self.assertTrue((j.year, j.month) in {(1404, 12), (1405, 2)})
+            self.assertIn((j.year, j.month), {(1404, 12), (1405, 2)})
 
     def test_prev_and_next_month_wrap_the_year(self):
         self.assertEqual(prev_month(1405, 1), (1404, 12))
