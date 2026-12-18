@@ -1,6 +1,7 @@
 """The Today page: today's tasks, near deadlines, today's note, and the review panel."""
 import datetime as dt
 import hmac
+import logging
 import os
 import time
 from io import StringIO
@@ -30,6 +31,8 @@ from apps.tasks.models import OPEN_STATUSES, FocusSession, Task, TaskStatus
 from utils.dates import day_number, full_date, month_key, month_label, week_offset
 from utils.jalali import to_persian_digits
 from utils.params import parse_id
+
+logger = logging.getLogger(__name__)
 
 DEADLINE_LOOKAHEAD_DAYS = 7
 
@@ -218,11 +221,14 @@ def run_scheduled_jobs(request):
                 "output": out.getvalue().strip()[-400:],
             })
         except Exception as exc:  # keep the other commands running
+            # The traceback goes to the server log; the caller only learns which
+            # command failed and the exception type.
+            logger.exception("Scheduled command %s failed", command)
             results.append({
                 "command": command,
                 "ok": False,
                 "seconds": round(time.monotonic() - started, 2),
-                "error": str(exc)[:300],
+                "error": type(exc).__name__,
             })
     return JsonResponse({"status": "ok", "ran": results})
 

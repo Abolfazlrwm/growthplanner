@@ -1,6 +1,7 @@
 """Tests for the bilingual (fa/en) layer, colour palettes and the new onboarding pieces."""
 import datetime as dt
 import re
+from pathlib import Path
 
 from django.contrib.auth import get_user_model
 from django.test import SimpleTestCase, TestCase
@@ -28,7 +29,7 @@ def english(client):
 
 
 def visible_text(html):
-    html = re.sub(r"<script\b.*?</script>|<style\b.*?</style>", "", html, flags=re.S)
+    html = re.sub(r"<(script|style)\b.*?</\1\b[^>]*>", "", html, flags=re.S | re.I)
     return re.sub(r"<[^>]+>", " ", html)
 
 
@@ -48,7 +49,7 @@ class DictionaryIntegrityTests(SimpleTestCase):
             self.assertFalse(re.search(r"[\u0600-\u06FF]", value), value)
 
     def test_every_palette_has_light_and_dark_css(self):
-        css = open("static/css/app.css", encoding="utf-8").read()
+        css = Path("static/css/app.css").read_text(encoding="utf-8")
         for key in PALETTE_KEYS:
             if key == "tile":  # the default lives in :root
                 continue

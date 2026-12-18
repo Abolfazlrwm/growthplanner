@@ -396,6 +396,7 @@ def consume_usage_slot(user) -> None:
                 with transaction.atomic():
                     AssistantUsageWindow.objects.create(user=user, window_started=now, count=0)
             except IntegrityError:
+                # Another worker created this window first; the select below locks its row.
                 pass
             window = AssistantUsageWindow.objects.select_for_update().get(user=user, window_started=now)
         if window.count >= limit:

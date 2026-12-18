@@ -7,9 +7,7 @@
 
   var FA = "۰۱۲۳۴۵۶۷۸۹";
   var fa = function (v) { return (document.documentElement.lang || "fa").slice(0, 2) === "en" ? String(v) : String(v).replace(/\d/g, function (d) { return FA[d]; }); };
-  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var STORE = "focus:state";
-  var DEFAULTS = { focus: 25, short: 5, long: 15 };
   var T = window.growthT || function (x) { return x; };
   var LABEL = { focus: T("در حال تمرکز…"), short: T("استراحت کن"), long: T("استراحت بلند") };
   var IDLE = { focus: T("آماده‌ای؟"), short: T("یک نفس عمیق"), long: T("یک نفس عمیق") };

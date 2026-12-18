@@ -42,9 +42,14 @@ class RunScheduledJobsTests(TestCase):
         self.assertEqual(response.status_code, 200)
         call_command.assert_called()
 
-    @mock.patch("apps.core.views.call_command", side_effect=Exception("db down"))
+    @mock.patch("apps.core.views.call_command", side_effect=Exception("db down at 10.0.0.5"))
     def test_command_failure_is_reported_not_raised(self, call_command):
-        response = self._get(token="test-token")
+        with self.assertLogs("apps.core.views", level="ERROR") as logs:
+            response = self._get(token="test-token")
         self.assertEqual(response.status_code, 200)
         data = response.json()
         self.assertEqual(sum(1 for entry in data["ran"] if not entry["ok"]), len(JOBS))
+        # Only the exception type is returned; the message stays in the server log.
+        self.assertEqual({entry["error"] for entry in data["ran"]}, {"Exception"})
+        self.assertNotIn("10.0.0.5", response.content.decode())
+        self.assertEqual(len(logs.records), len(JOBS))
